@@ -493,7 +493,7 @@ def _youtube_get_json(endpoint: str, params: dict[str, Any], api_key: str) -> di
     except urllib.error.HTTPError as exc:
         body = ""
         try:
-            body = exc.read().decode("utf-8", errors="replace")[:300]
+            body = exc.read().decode("utf-8", errors="replace")[:800]
         except Exception:
             pass
         msg = _sanitize_error_text(f"YouTube API HTTP {exc.code}: {body}", (api_key,))
