@@ -159,29 +159,12 @@
 
   <!-- Footer -->
   <footer class="mt-10 border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/70">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-3 text-xs text-slate-600 dark:text-slate-400">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p class="font-medium text-slate-700 dark:text-slate-300">
-          AI-generated from the linked sources. Verify before use.
-        </p>
-        <a
-          href="https://www.youtube.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition w-fit"
-        >
-          <svg class="w-5 h-4 text-slate-800 dark:text-slate-200 shrink-0" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
-            <path d="M27.4 3.1a3.5 3.5 0 0 0-2.5-2.5C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9ZM11.2 14.3V5.7L18.5 10l-7.3 4.3Z"></path>
-          </svg>
-          <span>Video signals provided by <strong class="font-semibold">YouTube</strong></span>
-        </a>
-      </div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-2 text-xs text-slate-600 dark:text-slate-400">
+      <p class="font-medium text-slate-700 dark:text-slate-300">
+        AI-generated from the linked sources. Verify before use.
+      </p>
       <p class="leading-relaxed">
-        Privacy &amp; Terms: Regional short-video listings use YouTube API Services. By using this site, you agree to be bound by the
-        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-slate-200">YouTube Terms of Service</a>.
-        Video data handling follows the
-        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-slate-200">Google Privacy Policy</a>.
-        This dashboard stores only your theme preference and search text locally in your browser and sends no personal data to external servers.
+        Privacy: This dashboard runs purely from static briefs generated from RSS and Atom industry feeds. It stores only your theme preference and search text locally in your browser and sends no personal data to external servers.
       </p>
     </div>
   </footer>
@@ -246,7 +229,6 @@
         archiveIndex: [],
         archiveCache: new Map(), // date -> full brief JSON
         archiveHydrating: false,
-        youtubeData: null,
         activeTab: 'GLOBAL',
         platformFilter: 'All',
         nicheQuery: ''
@@ -356,20 +338,6 @@
         } catch (_) {
           showToast('Could not copy automatically — please check browser clipboard permissions.');
         }
-      }
-
-      function formatDuration(seconds) {
-        if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return '';
-        const mins = Math.floor(seconds / 60);
-        const secs = Math.floor(seconds % 60);
-        return mins + ':' + String(secs).padStart(2, '0');
-      }
-
-      function formatViews(count) {
-        if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return '';
-        if (count >= 1000000) return (count / 1000000).toFixed(1).replace(/\.0$/, '') + 'M views';
-        if (count >= 1000) return (count / 1000).toFixed(1).replace(/\.0$/, '') + 'K views';
-        return count + ' views';
       }
 
       // ---------- Stale Brief Calculation (Europe/Amsterdam weekday schedule) ----------
@@ -656,7 +624,7 @@
         wrapper.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400', 'Sources'));
 
         if (!Array.isArray(sources) || !sources.length) {
-          wrapper.appendChild(el('p', 'text-xs text-slate-500 dark:text-slate-400', 'Linked to regional short-video signals.'));
+          wrapper.appendChild(el('p', 'text-xs text-slate-500 dark:text-slate-400', 'No sources listed.'));
           return wrapper;
         }
 
@@ -915,24 +883,10 @@
         const countryName = reg.country_name || regionCode;
         const queryInfo = tokenizeQuery(state.nicheQuery);
 
-        const ytRegions = state.youtubeData && state.youtubeData.regions ? state.youtubeData.regions : null;
-        const ytMatchesActiveDate = Boolean(
-          state.youtubeData &&
-          state.youtubeData.date &&
-          brief &&
-          state.youtubeData.date === brief.date
-        );
-        const ytRegion = ytRegions && ytMatchesActiveDate ? ytRegions[regionCode] : null;
-        const videos = ytRegion && Array.isArray(ytRegion.videos) ? ytRegion.videos : [];
-        const videosById = new Map(videos.map((v) => [v.video_id, v]));
-
-        const layout = el('div', 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start');
-
-        // Left: Takeaways
-        const left = el('div', 'lg:col-span-7 space-y-4');
+        const container = el('div', 'space-y-4');
         const headingRow = el('div', 'flex items-center justify-between gap-2');
         headingRow.appendChild(el('h2', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white', countryName + ' Takeaways'));
-        left.appendChild(headingRow);
+        container.appendChild(headingRow);
 
         const takeaways = Array.isArray(reg.takeaways) ? reg.takeaways : [];
         const rankedTakeaways = takeaways
@@ -944,142 +898,79 @@
           .sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
 
         if (!rankedTakeaways.length) {
-          left.appendChild(
+          container.appendChild(
             el('div', 'rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-600 dark:text-slate-400',
               'No regional takeaways were published for ' + countryName + ' in this brief.')
           );
-        } else {
-          for (const item of rankedTakeaways) {
-            const tk = item.tk;
-            const isMatch = queryInfo.phrase !== '' && item.score > 0;
-            const isLocal = tk.basis === 'local_signal';
+          return container;
+        }
 
-            const card = el(
-              'article',
-              'rounded-2xl border p-4 sm:p-5 bg-white dark:bg-slate-900 shadow-xs space-y-3 ' +
-                (isMatch
-                  ? 'border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-300/60 dark:ring-indigo-600/50'
-                  : 'border-stone-200 dark:border-slate-800')
-            );
+        const grid = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-4');
+        for (const item of rankedTakeaways) {
+          const tk = item.tk;
+          const isMatch = queryInfo.phrase !== '' && item.score > 0;
+          const isLocal = tk.basis === 'local_signal';
 
-            const badges = el('div', 'flex flex-wrap items-center gap-1.5');
-            if (isMatch) {
-              badges.appendChild(
-                el('span', 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white', 'Match')
-              );
-            }
+          const card = el(
+            'article',
+            'rounded-2xl border p-4 sm:p-5 bg-white dark:bg-slate-900 shadow-xs flex flex-col justify-between transition ' +
+              (isMatch
+                ? 'border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-300/60 dark:ring-indigo-600/50'
+                : 'border-stone-200 dark:border-slate-800')
+          );
+
+          const body = el('div', 'space-y-3');
+          const badges = el('div', 'flex flex-wrap items-center gap-1.5');
+          if (isMatch) {
             badges.appendChild(
-              el(
-                'span',
-                'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' +
-                  (isLocal
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70'
-                    : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'),
-                isLocal ? 'Local signal' : 'Adapted from global'
-              )
+              el('span', 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white', 'Match')
             );
-            card.appendChild(badges);
-
-            card.appendChild(el('h3', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug', tk.angle || 'Regional Angle'));
-
-            const whyWrap = el('div', '');
-            whyWrap.appendChild(
-              el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1', isLocal ? 'Why Local Now' : 'Why This Adaptation Fits')
-            );
-            whyWrap.appendChild(el('p', 'text-sm text-slate-700 dark:text-slate-300 leading-relaxed', tk.why_local_now || ''));
-            card.appendChild(whyWrap);
-
-            const shotWrap = el('div', 'rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/60 p-3');
-            shotWrap.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1', '15–30s Phone Shot Idea'));
-            shotWrap.appendChild(el('p', 'text-sm text-slate-800 dark:text-slate-200 leading-relaxed', tk.shot_idea || ''));
-            card.appendChild(shotWrap);
-
-            // Referenced YouTube Video Links
-            if (Array.isArray(tk.video_ids) && tk.video_ids.length) {
-              const vChips = el('div', 'flex flex-wrap items-center gap-1.5 pt-1');
-              vChips.appendChild(el('span', 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1', 'Referenced videos:'));
-              for (const vid of tk.video_ids) {
-                if (typeof vid !== 'string' || !vid.trim()) continue;
-                const matched = videosById.get(vid);
-                const ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid.trim());
-                const label = matched ? matched.title : 'Watch on YouTube (' + vid.trim() + ')';
-                const link = safeLink(
-                  label,
-                  ytUrl,
-                  'inline-flex items-center max-w-full truncate px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-slate-700 transition'
-                );
-                vChips.appendChild(link);
-              }
-              card.appendChild(vChips);
-            }
-
-            card.appendChild(buildSourcesBlock(tk.sources));
-            card.appendChild(
-              buildCardActions({
-                title: countryName + ' — ' + (tk.angle || ''),
-                subtitle: isLocal ? 'Basis: Local signal' : 'Basis: Adapted from global',
-                why: tk.why_local_now || '',
-                shotIdea: tk.shot_idea || '',
-                sources: tk.sources || []
-              })
-            );
-
-            left.appendChild(card);
           }
+          badges.appendChild(
+            el(
+              'span',
+              'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' +
+                (isLocal
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70'
+                  : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'),
+              isLocal ? 'Local signal' : 'Adapted from global'
+            )
+          );
+          body.appendChild(badges);
+
+          body.appendChild(el('h3', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug', tk.angle || 'Regional Angle'));
+
+          const whyWrap = el('div', '');
+          whyWrap.appendChild(
+            el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1', isLocal ? 'Why Local Now' : 'Why This Adaptation Fits')
+          );
+          whyWrap.appendChild(el('p', 'text-sm text-slate-700 dark:text-slate-300 leading-relaxed', tk.why_local_now || ''));
+          body.appendChild(whyWrap);
+
+          const shotWrap = el('div', 'rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/60 p-3');
+          shotWrap.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1', '15–30s Phone Shot Idea'));
+          shotWrap.appendChild(el('p', 'text-sm text-slate-800 dark:text-slate-200 leading-relaxed', tk.shot_idea || ''));
+          body.appendChild(shotWrap);
+          card.appendChild(body);
+
+          const footerWrap = el('div', '');
+          footerWrap.appendChild(buildSourcesBlock(tk.sources));
+          footerWrap.appendChild(
+            buildCardActions({
+              title: countryName + ' — ' + (tk.angle || ''),
+              subtitle: isLocal ? 'Basis: Local signal' : 'Basis: Adapted from global',
+              why: tk.why_local_now || '',
+              shotIdea: tk.shot_idea || '',
+              sources: tk.sources || []
+            })
+          );
+          card.appendChild(footerWrap);
+
+          grid.appendChild(card);
         }
 
-        // Right: Recent popular short videos (YouTube)
-        const right = el('aside', 'lg:col-span-5 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-3');
-        const rightHeader = el('div', 'space-y-1');
-        rightHeader.appendChild(el('h2', 'text-base font-bold text-slate-900 dark:text-white', 'Recent popular short videos'));
-        rightHeader.appendChild(
-          el(
-            'p',
-            'text-xs text-slate-500 dark:text-slate-400 leading-relaxed',
-            'YouTube videos (3 minutes or less) from the last 7 days viewable in ' + countryName + '. Viewability reflects region availability, not necessarily where a video was filmed.'
-          )
-        );
-        right.appendChild(rightHeader);
-
-        if (!ytMatchesActiveDate && state.isArchiveView) {
-          right.appendChild(
-            el('div', 'rounded-xl bg-stone-50 dark:bg-slate-950/70 border border-stone-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed',
-              'YouTube short-video lists are refreshed daily and are not archived in git. Return to the latest brief to view today’s recent popular short videos.')
-          );
-        } else if (!videos.length) {
-          const emptyMsg = (ytRegion && ytRegion.note)
-            ? ytRegion.note
-            : 'No recent popular short-video signals were available for ' + countryName + ' in this run.';
-          right.appendChild(
-            el('div', 'rounded-xl bg-stone-50 dark:bg-slate-950/70 border border-stone-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed', emptyMsg)
-          );
-        } else {
-          const vList = el('ul', 'divide-y divide-stone-100 dark:divide-slate-800');
-          for (const v of videos) {
-            const li = el('li', 'py-3 first:pt-1 last:pb-0 space-y-1');
-            const watchUrl = safeHttpUrl(v.url) || ('https://www.youtube.com/watch?v=' + encodeURIComponent(v.video_id || ''));
-            const link = safeLink(
-              v.title || 'Watch on YouTube',
-              watchUrl,
-              'text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-indigo-400 leading-snug block'
-            );
-            li.appendChild(link);
-
-            const metaParts = [
-              v.channel || '',
-              formatViews(v.view_count),
-              formatDuration(v.duration_seconds),
-              v.published || ''
-            ].filter(Boolean);
-            li.appendChild(el('div', 'text-xs text-slate-500 dark:text-slate-400', metaParts.join(' · ')));
-            vList.appendChild(li);
-          }
-          right.appendChild(vList);
-        }
-
-        layout.appendChild(left);
-        layout.appendChild(right);
-        return layout;
+        container.appendChild(grid);
+        return container;
       }
 
       function renderTabs() {
@@ -1091,15 +982,13 @@
         const matchCounts = evaluateBriefMatches(brief, queryInfo);
 
         const tabs = [{ id: 'GLOBAL', label: 'Global', flag: '🌐' }];
-        const ytRegions = (state.youtubeData && state.youtubeData.regions) || {};
 
         for (const [code, reg] of Object.entries(brief.regions || {})) {
-          const flag = (ytRegions[code] && ytRegions[code].flag) || countryCodeToFlag(code);
           tabs.push({
             id: code,
             label: (reg && reg.country_name) ? reg.country_name : code,
             code: code,
-            flag: flag
+            flag: countryCodeToFlag(code)
           });
         }
 
@@ -1401,10 +1290,9 @@
           }
         } catch (_) {}
 
-        const [latestRes, archiveRes, ytRes] = await Promise.allSettled([
+        const [latestRes, archiveRes] = await Promise.allSettled([
           fetch('./data/latest.json', { cache: 'no-store' }),
-          fetch('./data/archive.json', { cache: 'no-store' }),
-          fetch('./data/youtube.json', { cache: 'no-store' })
+          fetch('./data/archive.json', { cache: 'no-store' })
         ]);
 
         if (latestRes.status === 'fulfilled' && latestRes.value.ok) {
@@ -1423,12 +1311,6 @@
             if (Array.isArray(arch)) {
               state.archiveIndex = arch;
             }
-          } catch (_) {}
-        }
-
-        if (ytRes.status === 'fulfilled' && ytRes.value.ok) {
-          try {
-            state.youtubeData = await ytRes.value.json();
           } catch (_) {}
         }
 

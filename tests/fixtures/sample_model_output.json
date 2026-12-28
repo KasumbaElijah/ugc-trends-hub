@@ -50,10 +50,9 @@
       "takeaways": [
         {
           "angle": "Understated Everyday Utility Demos",
-          "why_local_now": "Recent popular short videos viewable in the Netherlands favor calm, natural-light routine clips and quick texture checks over loud hype.",
+          "why_local_now": "Adapted from global product-demo findings for Dutch audiences who favor calm, practical everyday proof over loud hype.",
           "shot_idea": "Film a quiet 20-second morning routine clip beside a kitchen or bathroom window, show the product in real time with Dutch or English subtitles, and skip dramatic sound effects.",
-          "basis": "local_signal",
-          "video_ids": ["v1", "v2"],
+          "basis": "global_adaptation",
           "article_ids": ["a1"]
         }
       ]
@@ -62,10 +61,9 @@
       "takeaways": [
         {
           "angle": "Direct Friction Callouts & Seasonal Drop Comparisons",
-          "why_local_now": "Recent popular short videos viewable in the US pair blunt first-second friction callouts with side-by-side seasonal product comparisons.",
+          "why_local_now": "Adapted from global short-form drop and demo coverage, pairing blunt first-second friction callouts with side-by-side seasonal product comparisons.",
           "shot_idea": "Start tightly framed on a cluttered desk or older item for 2 seconds, voice over a blunt one-line problem statement, then cut straight to the side-by-side upgrade in 20 seconds.",
-          "basis": "local_signal",
-          "video_ids": ["v3", "v4"],
+          "basis": "global_adaptation",
           "article_ids": ["a1", "a3"]
         }
       ]
@@ -73,11 +71,10 @@
     "GB": {
       "takeaways": [
         {
-          "angle": "Practical Small-Space & Commute Proof",
-          "why_local_now": "Recent popular short videos viewable in the UK lean into relatable everyday constraints like rainy commutes and compact kitchens.",
+          "angle": "Practical Everyday Styling & Utility Proof",
+          "why_local_now": "Adapted from global apparel social strategy to match relatable UK daily routines like wet-weather commutes and compact flats.",
           "shot_idea": "Film a 25-second real-time test in a real hallway or compact kitchen counter showing how the item saves time or space during a typical weekday rush.",
-          "basis": "local_signal",
-          "video_ids": ["v5", "v6"],
+          "basis": "global_adaptation",
           "article_ids": ["a2"]
         }
       ]
@@ -86,18 +83,16 @@
       "takeaways": [
         {
           "angle": "Peer-Recommendation 'Plug' Discovery Prompts",
-          "why_local_now": "Recent Ugandan campaign coverage highlights word-of-mouth discovery prompts and strong local interest in relatable creator storytelling on YouTube.",
+          "why_local_now": "Recent Ugandan campaign coverage highlights word-of-mouth discovery prompts and strong local interest in relatable creator storytelling.",
           "shot_idea": "Film a 20-second handheld street-style or shopfront clip opening with a friend asking where you got an item, followed by a quick live demo and clear price or ordering cue.",
           "basis": "local_signal",
-          "video_ids": [],
           "article_ids": ["a6", "a7"]
         },
         {
           "angle": "Adapted From Global: 3-Second Problem-First Mobile Demos",
-          "why_local_now": "No qualifying YouTube short-video signals were returned for Uganda in this run; this takeaway adapts the global problem-first demo format for fast mobile viewing.",
+          "why_local_now": "Adapts the global problem-first demo format for fast mobile viewing in Uganda with bright natural daylight and clear captions.",
           "shot_idea": "Record in bright outdoor shade on a single smartphone take, demonstrate the before-and-after result within 15 seconds with bold captions readable on small screens.",
           "basis": "global_adaptation",
-          "video_ids": [],
           "article_ids": ["a1"]
         }
       ]

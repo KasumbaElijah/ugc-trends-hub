@@ -18,10 +18,10 @@ FIXED_NOW = datetime.datetime(2026, 12, 28, 6, 40, 0, tzinfo=datetime.timezone.u
 def _sample_regions_cfg():
     return {
         "regions": [
-            {"code": "NL", "country_name": "Netherlands", "flag": "🇳🇱", "language": "nl", "queries": ["ugc nederland"]},
-            {"code": "US", "country_name": "United States", "flag": "🇺🇸", "language": "en", "queries": ["ugc ad"]},
-            {"code": "GB", "country_name": "United Kingdom", "flag": "🇬🇧", "language": "en", "queries": ["ugc uk"]},
-            {"code": "UG", "country_name": "Uganda", "flag": "🇺🇬", "language": "en", "queries": ["Uganda creator"]},
+            {"code": "NL", "country_name": "Netherlands", "flag": "🇳🇱", "language": "nl"},
+            {"code": "US", "country_name": "United States", "flag": "🇺🇸", "language": "en"},
+            {"code": "GB", "country_name": "United Kingdom", "flag": "🇬🇧", "language": "en"},
+            {"code": "UG", "country_name": "Uganda", "flag": "🇺🇬", "language": "en"},
         ]
     }
 
@@ -30,6 +30,11 @@ def _sample_articles(count=6):
     articles = []
     for i in range(1, count + 1):
         dt = FIXED_NOW - datetime.timedelta(days=i)
+        region = "GLOBAL"
+        if i == count - 1:
+            region = "NL"
+        elif i == count:
+            region = "UG"
         articles.append(
             {
                 "id": f"a{i}",
@@ -38,7 +43,7 @@ def _sample_articles(count=6):
                 "published_dt": dt,
                 "published": dt.strftime("%Y-%m-%d"),
                 "source": "Test Feed",
-                "region": "UG" if i == count else "GLOBAL",
+                "region": region,
                 "excerpt": f"Summary {i}",
             }
         )
@@ -73,11 +78,10 @@ def _valid_model_output(article_ids_override=None):
                 "takeaways": [
                     {
                         "angle": "Dutch Utility Angle",
-                        "why_local_now": "Grounded in NL short video signal.",
+                        "why_local_now": "Grounded in Dutch marketing coverage.",
                         "shot_idea": "Record a 20s handheld kitchen test.",
                         "basis": "local_signal",
-                        "video_ids": ["v1"],
-                        "article_ids": [aids[0]],
+                        "article_ids": ["a5"],
                     }
                 ]
             },
@@ -88,7 +92,6 @@ def _valid_model_output(article_ids_override=None):
                         "why_local_now": "Adapted from global evidence.",
                         "shot_idea": "Record a 15s side-by-side comparison.",
                         "basis": "global_adaptation",
-                        "video_ids": [],
                         "article_ids": [aids[1]],
                     }
                 ]
@@ -100,7 +103,6 @@ def _valid_model_output(article_ids_override=None):
                         "why_local_now": "Adapted from global evidence.",
                         "shot_idea": "Film a 20s commute test.",
                         "basis": "global_adaptation",
-                        "video_ids": [],
                         "article_ids": [aids[2]],
                     }
                 ]
@@ -112,7 +114,6 @@ def _valid_model_output(article_ids_override=None):
                         "why_local_now": "Backed by local Ugandan coverage.",
                         "shot_idea": "Film a 20s handheld peer recommendation clip.",
                         "basis": "local_signal",
-                        "video_ids": [],
                         "article_ids": ["a6"],
                     }
                 ]
@@ -166,7 +167,7 @@ class TestFeedParsingAndFiltering(unittest.TestCase):
         self.assertEqual(atom_items[0]["published"], "2026-12-25")
 
     def test_date_filtering_dedup_and_dead_feed_tolerance(self):
-        good_rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+        good_rss = """<?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"><channel>
           <item><title>Recent 1</title><link>https://a.example/1?utm_source=x</link><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate></item>
           <item><title>Recent 1 Duplicate</title><link>https://a.example/1/</link><pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate></item>
@@ -204,55 +205,10 @@ class TestFeedParsingAndFiltering(unittest.TestCase):
             ft.fetch_articles(sources_cfg, now_utc=FIXED_NOW, fetcher=lambda _: tiny_rss)
 
 
-class TestYouTubeFilteringAndMissingKey(unittest.TestCase):
-    def test_iso8601_duration_parsing_and_filtering(self):
-        self.assertEqual(ft.parse_iso8601_duration("PT45S"), 45)
-        self.assertEqual(ft.parse_iso8601_duration("PT3M"), 180)
-        self.assertEqual(ft.parse_iso8601_duration("PT3M1S"), 181)
-        self.assertEqual(ft.parse_iso8601_duration("PT1H2M3S"), 3723)
-        self.assertIsNone(ft.parse_iso8601_duration("INVALID"))
-        self.assertIsNone(ft.parse_iso8601_duration("P"))
-
-        videos = [
-            {"video_id": "v_exact", "duration_seconds": 180, "view_count": 500, "published": "2026-12-27"},
-            {"video_id": "v_short", "duration_seconds": 35, "view_count": 2000, "published": "2026-12-26"},
-            {"video_id": "v_short", "duration_seconds": 35, "view_count": 1000, "published": "2026-12-26"},
-            {"video_id": "v_over", "duration_seconds": 181, "view_count": 99999, "published": "2026-12-27"},
-            {"video_id": "v_zero", "duration_seconds": 0, "view_count": 99999, "published": "2026-12-27"},
-        ]
-        kept = ft.filter_short_videos(videos, max_duration_seconds=180, max_per_region=10)
-        self.assertEqual([v["video_id"] for v in kept], ["v_short", "v_exact"])
-        self.assertEqual(kept[0]["view_count"], 2000)
-
-    def test_missing_youtube_key_marks_no_signals_without_calling_api(self):
-        called = False
-
-        def fail_if_called(*_args, **_kwargs):
-            nonlocal called
-            called = True
-            raise AssertionError("YouTube API should not be called when key is missing")
-
-        payload, vids = ft.fetch_youtube_signals(
-            regions_cfg=_sample_regions_cfg(),
-            api_key=None,
-            now_utc=FIXED_NOW,
-            youtube_client=fail_if_called,
-        )
-        self.assertFalse(called)
-        self.assertEqual(vids, {})
-        for code in ("NL", "US", "GB", "UG"):
-            self.assertFalse(payload[code]["has_signals"])
-            self.assertEqual(payload[code]["videos"], [])
-
-
 class TestValidationUnknownIDsAndRetries(unittest.TestCase):
-    def test_unknown_evidence_ids_are_dropped_and_cross_region_videos_rejected(self):
+    def test_unknown_evidence_ids_are_dropped_and_basis_downgraded(self):
         articles = _sample_articles(6)
         articles_by_id = {a["id"]: a for a in articles}
-        videos_by_id = {
-            "v1": {"id": "v1", "region": "NL", "video_id": "realNLvid01"},
-            "v2": {"id": "v2", "region": "US", "video_id": "realUSvid02"},
-        }
         raw = _valid_model_output()
         # Add an unsupported format citing only unknown IDs -> must be dropped
         raw["global"]["formats"].append(
@@ -270,15 +226,12 @@ class TestValidationUnknownIDsAndRetries(unittest.TestCase):
         raw["global"]["formats"][0]["article_ids"] = ["a1", "a404"]
         # Editing shift cites only unknown ID -> must become None
         raw["global"]["editing_shift"]["article_ids"] = ["a888"]
-        # NL takeaway cites a US video (v2) + valid NL video (v1) -> only NL video kept
-        raw["regions"]["NL"]["takeaways"][0]["video_ids"] = ["v1", "v2", "v999"]
-        # US takeaway claims local_signal with only global article & no videos -> downgraded
+        # US takeaway claims local_signal with only a global article -> downgraded
         raw["regions"]["US"]["takeaways"][0]["basis"] = "local_signal"
 
         brief = ft.validate_and_resolve_brief(
             raw_output=raw,
             articles_by_id=articles_by_id,
-            videos_by_evidence_id=videos_by_id,
             regions_cfg=_sample_regions_cfg(),
             generated_at="2026-12-28T06:40:00Z",
             date_str="2026-12-28",
@@ -290,7 +243,7 @@ class TestValidationUnknownIDsAndRetries(unittest.TestCase):
         self.assertEqual(len(brief["global"]["formats"][0]["sources"]), 1)
         self.assertEqual(brief["global"]["formats"][0]["sources"][0]["url"], "https://publisher.example/post-1")
         self.assertIsNone(brief["global"]["editing_shift"])
-        self.assertEqual(brief["regions"]["NL"]["takeaways"][0]["video_ids"], ["realNLvid01"])
+        self.assertEqual(brief["regions"]["NL"]["takeaways"][0]["basis"], "local_signal")
         self.assertEqual(brief["regions"]["US"]["takeaways"][0]["basis"], "global_adaptation")
         self.assertEqual(brief["regions"]["UG"]["takeaways"][0]["basis"], "local_signal")
 
@@ -300,7 +253,7 @@ class TestValidationUnknownIDsAndRetries(unittest.TestCase):
         raw["global"]["formats"][0]["platforms"] = ["Snapchat"]
         with self.assertRaises(ft.ValidationError):
             ft.validate_and_resolve_brief(
-                raw, articles_by_id, {}, _sample_regions_cfg(),
+                raw, articles_by_id, _sample_regions_cfg(),
                 "2026-12-28T06:40:00Z", "2026-12-28", "Monday, December 28, 2026", "gemini-3.8-flash"
             )
 
@@ -308,7 +261,7 @@ class TestValidationUnknownIDsAndRetries(unittest.TestCase):
         raw2["global"]["summary"] = "Check https://hallucinated.example/link for details."
         with self.assertRaises(ft.ValidationError):
             ft.validate_and_resolve_brief(
-                raw2, articles_by_id, {}, _sample_regions_cfg(),
+                raw2, articles_by_id, _sample_regions_cfg(),
                 "2026-12-28T06:40:00Z", "2026-12-28", "Monday, December 28, 2026", "gemini-3.8-flash"
             )
 
@@ -333,7 +286,6 @@ class TestValidationUnknownIDsAndRetries(unittest.TestCase):
                 ft.synthesize_brief_with_retries(
                     synthesize_fn=broken_model,
                     articles_by_id=articles_by_id,
-                    videos_by_evidence_id={},
                     regions_cfg=_sample_regions_cfg(),
                     generated_at="2026-12-28T06:40:00Z",
                     date_str="2026-12-28",
@@ -344,9 +296,7 @@ class TestValidationUnknownIDsAndRetries(unittest.TestCase):
                     sleep_fn=lambda _: None,
                 )
 
-            # 1 initial attempt + 3 retries = 4 total attempts
             self.assertEqual(len(attempts), 4)
-            # Old data remains completely untouched
             self.assertEqual(
                 json.loads((data_dir / "latest.json").read_text(encoding="utf-8")),
                 sentinel,
@@ -377,10 +327,10 @@ class TestArchiveTrimmingAndDryRun(unittest.TestCase):
                     },
                     "regions": {},
                 }
-                ft.save_outputs(brief, {}, data_dir=data_dir, site_data_dir=site_data_dir, max_archive=30)
+                ft.save_outputs(brief, data_dir=data_dir, site_data_dir=site_data_dir, max_archive=30)
 
             # Re-run on the same latest date -> must NOT create a duplicate archive entry
-            ft.save_outputs(brief, {}, data_dir=data_dir, site_data_dir=site_data_dir, max_archive=30)
+            ft.save_outputs(brief, data_dir=data_dir, site_data_dir=site_data_dir, max_archive=30)
 
             archive = json.loads((data_dir / "archive.json").read_text(encoding="utf-8"))
             self.assertEqual(len(archive), 30)
@@ -396,7 +346,7 @@ class TestArchiveTrimmingAndDryRun(unittest.TestCase):
 
             site_brief_files = sorted(p.stem for p in (site_data_dir / "briefs").glob("*.json"))
             self.assertEqual(site_brief_files, brief_files)
-            self.assertTrue((site_data_dir / "youtube.json").exists())
+            self.assertFalse((site_data_dir / "youtube.json").exists())
 
     def test_dry_run_end_to_end_without_api_keys(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -410,14 +360,7 @@ class TestArchiveTrimmingAndDryRun(unittest.TestCase):
             self.assertTrue((temp_root / "data" / "latest.json").exists())
             self.assertTrue((temp_root / "data" / "archive.json").exists())
             self.assertTrue((temp_root / "data" / "briefs" / "2026-12-28.json").exists())
-            self.assertTrue((temp_root / "site" / "data" / "youtube.json").exists())
-
-            yt = json.loads((temp_root / "site" / "data" / "youtube.json").read_text(encoding="utf-8"))
-            self.assertTrue(yt["regions"]["NL"]["has_signals"])
-            # 5m12s video in NL fixture must have been filtered out
-            self.assertEqual(len(yt["regions"]["NL"]["videos"]), 2)
-            # UG fixture intentionally has no signals to test empty-state handling
-            self.assertFalse(yt["regions"]["UG"]["has_signals"])
+            self.assertFalse((temp_root / "site" / "data" / "youtube.json").exists())
 
 
 if __name__ == "__main__":
