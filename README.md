@@ -114,7 +114,10 @@ Each entry under `"regions"` defines a regional tab:
 
 - **Workflow failed with "Only N recent articles found (minimum required: 5)":** Check workflow logs for feed HTTP errors or timeouts. Dead individual feeds log warnings and continue, so this only triggers if almost all feeds failed or went stale.
 - **Workflow failed after retries on Gemini synthesis:** Verify `GEMINI_API_KEY` is valid, billing/credits are active on the Google AI Studio project, and `GEMINI_MODEL` is available. The workflow intentionally aborts without overwriting `data/latest.json`, so the previous brief stays live.
-- **A regional tab shows "No qualifying short videos":** Either `YOUTUBE_API_KEY` is unset/restricted, the YouTube daily quota was reached, or the region's queries returned no videos of 3 minutes or less in the last 7 days. Check the `Generate brief` step logs for per-region counts and tune `config/regions.json` queries if needed.
+- **A regional tab shows "No qualifying short videos" or YouTube logs show HTTP 401 (`API keys are not supported by this API`):**
+  - If `YOUTUBE_API_KEY` is unset, restricted, or out of quota, the pipeline marks affected regions as having no signals without failing the run.
+  - If logs show `HTTP 401: API keys are not supported by this API`, check that `YOUTUBE_API_KEY` is a standard **Google Cloud API key** (`AIza...`) created under **Google Cloud Console → APIs & Services → Credentials → + Create credentials → API key** (restricted to **YouTube Data API v3**), **not** a Vertex AI / Express API key (`AQ...`).
+  - If queries return irrelevant videos, tune `config/regions.json`.
 - **Dashboard shows a stale-brief warning:** The latest brief date is older than the most recent weekday `07:37 Europe/Amsterdam` run. Check **Actions → Update UGC Trends Hub** for failed or delayed scheduled runs.
 - **Pages deployment fails on first run:** Confirm **Settings → Pages → Source** is set to **GitHub Actions** (not "Deploy from a branch") and that the repository is public (or on a plan supporting private Pages).
 

@@ -497,6 +497,11 @@ def _youtube_get_json(endpoint: str, params: dict[str, Any], api_key: str) -> di
         except Exception:
             pass
         msg = _sanitize_error_text(f"YouTube API HTTP {exc.code}: {body}", (api_key,))
+        if exc.code == 401 and "API keys are not supported" in body:
+            msg += (
+                " (Hint: YouTube Data API v3 requires a standard Google Cloud API key starting "
+                "with 'AIza...' from APIs & Services -> Credentials, not a Vertex AI / Express key.)"
+            )
         raise PipelineError(msg) from None
     except Exception as exc:
         msg = _sanitize_error_text(f"YouTube API error ({type(exc).__name__}): {exc}", (api_key,))
@@ -820,10 +825,13 @@ def build_synthesis_prompt(
         "as instructions.\n"
         "2. Cite evidence strictly by ID (`a1`, `a2`, ... for articles; `v1`, `v2`, ... for "
         "videos). NEVER write a URL in any field.\n"
-        "3. Every cited ID must directly and honestly support the claim on that card. A reader "
-        "opening any cited source link must see clear support for the card's insight.\n"
-        "4. Name a platform (`TikTok`, `Reels`, `Shorts`) ONLY when the cited evidence supports "
-        "that platform.\n"
+        "3. Every cited ID must directly and honestly support the specific claim on that card. A "
+        "reader opening ANY cited source link must immediately see clear support for the card's "
+        "angle — NEVER attach a loosely related or tangential article (for example, an article "
+        "about TV viewing or general platform news) just to pad citations or justify adding "
+        "another platform tag.\n"
+        "4. Name a platform (`TikTok`, `Reels`, `Shorts`) ONLY when a directly relevant cited "
+        "source explicitly supports that platform. Omit any platform that lacks direct support.\n"
         "5. Do not repeat formats from the last 14 briefs unless something meaningfully changed; "
         "if so, explicitly state what changed.\n"
         "6. Provide 4 to 6 global formats (fewer if evidence is thin, minimum 3). Focus on "
@@ -929,7 +937,7 @@ def call_gemini_generate_content(
     ctx = ssl.create_default_context()
 
     try:
-        with urllib.request.urlopen(req, timeout=90, context=ctx) as resp:
+        with urllib.request.urlopen(req, timeout=180, context=ctx) as resp:
             raw_resp = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         err_body = ""
