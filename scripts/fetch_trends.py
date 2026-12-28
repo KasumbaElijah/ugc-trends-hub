@@ -36,8 +36,9 @@ LOGGER = logging.getLogger("ugc_trends_hub")
 
 AMSTERDAM_TZ = ZoneInfo("Europe/Amsterdam")
 DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash", "gemini-2.5-flash")
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
-YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
+YOUTUBE_API_BASE = "https://youtube.googleapis.com/youtube/v3"
 
 ALLOWED_PLATFORMS = ("TikTok", "Reels", "Shorts")
 ALLOWED_PLATFORM_SET = frozenset(ALLOWED_PLATFORMS)
@@ -95,6 +96,10 @@ class ValidationError(PipelineError):
 
 class RetryableHTTPError(PipelineError):
     """Raised on transient HTTP failures (429, 5xx, network timeouts)."""
+
+    def __init__(self, message: str, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 def _sanitize_error_text(text: str, secrets: tuple[str, ...] = ()) -> str:
@@ -469,14 +474,15 @@ def filter_short_videos(
 
 
 def _youtube_get_json(endpoint: str, params: dict[str, Any], api_key: str) -> dict[str, Any]:
-    query = urllib.parse.urlencode(params)
+    req_params = dict(params)
+    req_params["key"] = api_key
+    query = urllib.parse.urlencode(req_params)
     url = f"{YOUTUBE_API_BASE}/{endpoint}?{query}"
     req = urllib.request.Request(
         url,
         headers={
             "User-Agent": USER_AGENT,
             "Accept": "application/json",
-            "x-goog-api-key": api_key,
         },
         method="GET",
     )
@@ -933,7 +939,7 @@ def call_gemini_generate_content(
             pass
         msg = _sanitize_error_text(f"Gemini API HTTP {exc.code}: {err_body}", (api_key,))
         if exc.code in (429, 500, 502, 503, 504):
-            raise RetryableHTTPError(msg) from None
+            raise RetryableHTTPError(msg, status_code=exc.code) from None
         raise PipelineError(msg) from None
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         msg = _sanitize_error_text(f"Gemini network error ({type(exc).__name__}): {exc}", (api_key,))
@@ -1239,7 +1245,7 @@ def synthesize_brief_with_retries(
     date_label: str,
     model_name: str,
     max_retries: int = 3,
-    backoff_seconds: tuple[float, ...] = (2.0, 6.0, 18.0),
+    backoff_seconds: tuple[float, ...] = (5.0, 15.0, 35.0),
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
     """Run synthesis + validation with up to `max_retries` retries and backoff."""
@@ -1540,34 +1546,63 @@ def run_live(root_dir: Path, now_utc: datetime.datetime) -> dict[str, Any]:
     region_codes = [str(r["code"]).upper() for r in regions_cfg["regions"]]
     response_schema = build_response_json_schema(region_codes)
 
-    def _call_model(feedback: str | None) -> dict[str, Any]:
-        sys_inst, user_prompt = build_synthesis_prompt(
-            articles=articles,
-            youtube_payload=youtube_payload,
-            videos_by_evidence_id=videos_by_evidence_id,
-            regions_cfg=regions_cfg,
-            prior_briefs=prior_briefs,
-            date_label=date_label,
-            validation_feedback=feedback,
-        )
-        return call_gemini_generate_content(
-            api_key=gemini_api_key,
-            model=gemini_model,
-            system_instruction=sys_inst,
-            user_prompt=user_prompt,
-            response_schema=response_schema,
-        )
+    candidate_models = [gemini_model]
+    if not os.environ.get("GEMINI_MODEL", "").strip():
+        for fb in FALLBACK_GEMINI_MODELS:
+            if fb not in candidate_models:
+                candidate_models.append(fb)
 
-    brief = synthesize_brief_with_retries(
-        synthesize_fn=_call_model,
-        articles_by_id=articles_by_id,
-        videos_by_evidence_id=videos_by_evidence_id,
-        regions_cfg=regions_cfg,
-        generated_at=generated_at,
-        date_str=date_str,
-        date_label=date_label,
-        model_name=gemini_model,
-    )
+    brief: dict[str, Any] | None = None
+    last_exc: Exception | None = None
+
+    for idx, active_model in enumerate(candidate_models):
+        def _call_model(feedback: str | None, _m: str = active_model) -> dict[str, Any]:
+            sys_inst, user_prompt = build_synthesis_prompt(
+                articles=articles,
+                youtube_payload=youtube_payload,
+                videos_by_evidence_id=videos_by_evidence_id,
+                regions_cfg=regions_cfg,
+                prior_briefs=prior_briefs,
+                date_label=date_label,
+                validation_feedback=feedback,
+            )
+            return call_gemini_generate_content(
+                api_key=gemini_api_key,
+                model=_m,
+                system_instruction=sys_inst,
+                user_prompt=user_prompt,
+                response_schema=response_schema,
+            )
+
+        try:
+            brief = synthesize_brief_with_retries(
+                synthesize_fn=_call_model,
+                articles_by_id=articles_by_id,
+                videos_by_evidence_id=videos_by_evidence_id,
+                regions_cfg=regions_cfg,
+                generated_at=generated_at,
+                date_str=date_str,
+                date_label=date_label,
+                model_name=active_model,
+            )
+            gemini_model = active_model
+            break
+        except PipelineError as exc:
+            last_exc = exc
+            cause = exc.__cause__
+            is_503 = isinstance(cause, RetryableHTTPError) and cause.status_code == 503
+            if is_503 and idx + 1 < len(candidate_models):
+                LOGGER.warning(
+                    "Model '%s' unavailable due to persistent HTTP 503; trying fallback '%s'",
+                    active_model,
+                    candidate_models[idx + 1],
+                )
+                continue
+            raise
+
+    if brief is None:
+        assert last_exc is not None
+        raise last_exc
 
     # Step E: Save outputs only after everything succeeds
     save_outputs(
