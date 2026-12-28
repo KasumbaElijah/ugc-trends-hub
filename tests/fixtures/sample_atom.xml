@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>The Verge Creators Fixture</title>
+  <link rel="alternate" href="https://www.theverge.com/creators"/>
+  <entry>
+    <title>TikTok hit with record $2 billion EU fine over 'addictive' design</title>
+    <link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1058002/tiktok-eu-dsa-fine-addictive-design-features"/>
+    <published>{{ISO_DAYS_AGO_4}}</published>
+    <updated>{{ISO_DAYS_AGO_4}}</updated>
+    <summary>European regulators fined TikTok under the DSA over autoplay and scroll mechanics, pushing creators and brands to diversify formats across platforms.</summary>
+  </entry>
+  <entry>
+    <title>Photoshop and Lightroom will let you disable generative AI</title>
+    <link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1057449/adobe-photoshop-lightroom-disable-generative-ai"/>
+    <published>{{ISO_DAYS_AGO_5}}</published>
+    <updated>{{ISO_DAYS_AGO_5}}</updated>
+    <summary>Creative tools are responding to audience fatigue with over-processed AI visuals by letting editors strip back to raw, authentic camera workflows.</summary>
+  </entry>
+</feed>

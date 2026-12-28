@@ -1,0 +1,100 @@
+{
+  "feeds": [
+    {
+      "name": "YouTube Official Blog",
+      "url": "https://blog.youtube/rss/",
+      "format": "rss",
+      "category": "platform_newsroom",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Meta Newsroom",
+      "url": "https://about.fb.com/news/feed/",
+      "format": "rss",
+      "category": "platform_newsroom",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Social Media Today",
+      "url": "https://www.socialmediatoday.com/feeds/news/",
+      "format": "rss",
+      "category": "social_media_marketing",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Social Media Examiner",
+      "url": "https://www.socialmediaexaminer.com/feed/",
+      "format": "rss",
+      "category": "social_media_marketing",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Tubefilter",
+      "url": "https://www.tubefilter.com/feed/",
+      "format": "rss",
+      "category": "creator_economy",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Buffer Resources",
+      "url": "https://buffer.com/resources/rss/",
+      "format": "rss",
+      "category": "short_form_and_social",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Metricool Blog",
+      "url": "https://metricool.com/feed/",
+      "format": "rss",
+      "category": "short_form_and_social",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Digiday",
+      "url": "https://digiday.com/feed/",
+      "format": "rss",
+      "category": "media_and_creator_industry",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "The Verge — Creators",
+      "url": "https://www.theverge.com/rss/creators/index.xml",
+      "format": "atom",
+      "category": "creator_economy",
+      "region": "GLOBAL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Marketingfacts",
+      "url": "https://www.marketingfacts.nl/feed/",
+      "format": "rss",
+      "category": "regional_marketing",
+      "region": "NL",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Techjaja",
+      "url": "https://techjaja.com/feed/",
+      "format": "rss",
+      "category": "regional_digital_and_creators",
+      "region": "UG",
+      "verified_at": "2026-12-28"
+    },
+    {
+      "name": "Bizcommunity Marketing Africa",
+      "url": "https://www.bizcommunity.com/rss/196/11.html",
+      "format": "rss",
+      "category": "regional_marketing",
+      "region": "AFRICA",
+      "verified_at": "2026-12-28"
+    }
+  ]
+}

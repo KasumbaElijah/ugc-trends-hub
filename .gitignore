@@ -1,0 +1,14 @@
+# Runtime site data (generated each run; contains ephemeral YouTube signals)
+site/data/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local environment / OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

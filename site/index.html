@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UGC Trends Hub — Short-Form &amp; UGC Intelligence</title>
+  <meta name="description" content="Automated weekday short-form &amp; UGC intelligence for TikTok, Instagram Reels, and YouTube Shorts.">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+  </style>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('ugc_hub_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200 flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+            UGC Trends Hub
+          </h1>
+          <span id="date-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200/70 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/70">
+            Loading...
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+          Automated weekday short-form &amp; UGC intelligence.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="archive-open-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          aria-haspopup="dialog"
+          aria-controls="archive-drawer"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+            <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+            <path d="M10 12h4"></path>
+          </svg>
+          <span>Archive</span>
+        </button>
+
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] p-2 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+        >
+          <svg id="icon-moon" class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+    <!-- Stale Brief Warning -->
+    <div id="stale-warning" class="hidden rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-700/70 dark:bg-amber-950/50 px-4 py-3 text-sm text-amber-900 dark:text-amber-200 flex items-start gap-2.5" role="alert">
+      <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <p id="stale-warning-text"></p>
+    </div>
+
+    <!-- Viewing Archived Brief Banner -->
+    <div id="archive-viewing-banner" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/90 dark:border-indigo-800/80 dark:bg-indigo-950/60 px-4 py-3 text-sm text-indigo-950 dark:text-indigo-200 flex flex-wrap items-center justify-between gap-3">
+      <p id="archive-viewing-text" class="font-medium"></p>
+      <button
+        id="back-to-latest-btn"
+        type="button"
+        class="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition cursor-pointer"
+      >
+        Back to latest brief
+      </button>
+    </div>
+
+    <!-- "What are you looking for?" Box (above the tabs) -->
+    <section aria-label="Search and adapt for your niche" class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-2">
+        <label for="niche-input" class="text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+          What are you looking for?
+        </label>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">
+          Saved on this device only
+        </span>
+      </div>
+      <div class="relative flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="niche-input"
+            type="text"
+            enterkeyhint="search"
+            autocomplete="off"
+            placeholder="Describe your niche, product, or goal in your own words..."
+            class="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          >
+          <button
+            id="niche-clear-btn"
+            type="button"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
+            aria-label="Clear search"
+            title="Clear"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="search-status" class="hidden mt-2.5 text-xs sm:text-sm"></div>
+      <div id="archive-search-results" class="hidden mt-3 pt-3 border-t border-stone-200 dark:border-slate-800 space-y-2"></div>
+    </section>
+
+    <!-- Tabs -->
+    <nav aria-label="Brief views" class="border-b border-stone-200 dark:border-slate-800 -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div id="tabs-bar" role="tablist" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2"></div>
+    </nav>
+
+    <!-- Dynamic Panel Container -->
+    <section id="app-content" aria-live="polite" class="space-y-5">
+      <div class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+        Loading the latest UGC brief...
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-3 text-xs text-slate-600 dark:text-slate-400">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <p class="font-medium text-slate-700 dark:text-slate-300">
+          AI-generated from the linked sources. Verify before use.
+        </p>
+        <a
+          href="https://www.youtube.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition w-fit"
+        >
+          <svg class="w-5 h-4 text-slate-800 dark:text-slate-200 shrink-0" viewBox="0 0 28 20" fill="currentColor" aria-hidden="true">
+            <path d="M27.4 3.1a3.5 3.5 0 0 0-2.5-2.5C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9ZM11.2 14.3V5.7L18.5 10l-7.3 4.3Z"></path>
+          </svg>
+          <span>Video signals provided by <strong class="font-semibold">YouTube</strong></span>
+        </a>
+      </div>
+      <p class="leading-relaxed">
+        Privacy &amp; Terms: Regional short-video listings use YouTube API Services. By using this site, you agree to be bound by the
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-slate-200">YouTube Terms of Service</a>.
+        Video data handling follows the
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-slate-200">Google Privacy Policy</a>.
+        This dashboard stores only your theme preference and search text locally in your browser and sends no personal data to external servers.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Archive Drawer -->
+  <div id="archive-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px]" aria-hidden="true"></div>
+  <aside
+    id="archive-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="archive-drawer-title"
+    class="hidden fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white dark:bg-slate-900 border-l border-stone-200 dark:border-slate-800 shadow-2xl flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-stone-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div>
+        <h2 id="archive-drawer-title" class="text-base font-bold text-slate-900 dark:text-white">
+          Brief Archive
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Last 30 weekday briefs
+        </p>
+      </div>
+      <button
+        id="archive-close-btn"
+        type="button"
+        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer"
+        aria-label="Close archive"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="archive-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-lg max-w-[92vw] text-center"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_THEME_KEY = 'ugc_hub_theme';
+      const STORAGE_NICHE_KEY = 'ugc_hub_niche_query';
+      const ALLOWED_PLATFORMS = ['All', 'TikTok', 'Reels', 'Shorts'];
+      const STOP_WORDS = new Set([
+        'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'i', 'in', 'into',
+        'is', 'it', 'looking', 'my', 'of', 'on', 'or', 'our', 'that', 'the', 'this', 'to',
+        'we', 'what', 'with', 'you', 'your'
+      ]);
+
+      const state = {
+        latestBrief: null,
+        activeBrief: null,
+        isArchiveView: false,
+        archiveIndex: [],
+        archiveCache: new Map(), // date -> full brief JSON
+        archiveHydrating: false,
+        youtubeData: null,
+        activeTab: 'GLOBAL',
+        platformFilter: 'All',
+        nicheQuery: ''
+      };
+
+      // DOM refs
+      const dateBadge = document.getElementById('date-badge');
+      const staleWarning = document.getElementById('stale-warning');
+      const staleWarningText = document.getElementById('stale-warning-text');
+      const archiveViewingBanner = document.getElementById('archive-viewing-banner');
+      const archiveViewingText = document.getElementById('archive-viewing-text');
+      const backToLatestBtn = document.getElementById('back-to-latest-btn');
+      const nicheInput = document.getElementById('niche-input');
+      const nicheClearBtn = document.getElementById('niche-clear-btn');
+      const searchStatus = document.getElementById('search-status');
+      const archiveSearchResults = document.getElementById('archive-search-results');
+      const tabsBar = document.getElementById('tabs-bar');
+      const appContent = document.getElementById('app-content');
+      const archiveOpenBtn = document.getElementById('archive-open-btn');
+      const archiveCloseBtn = document.getElementById('archive-close-btn');
+      const archiveBackdrop = document.getElementById('archive-backdrop');
+      const archiveDrawer = document.getElementById('archive-drawer');
+      const archiveList = document.getElementById('archive-list');
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      // ---------- Safe DOM & URL helpers (textContent-only rendering) ----------
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) {
+          node.removeChild(node.firstChild);
+        }
+      }
+
+      function safeHttpUrl(raw) {
+        if (typeof raw !== 'string') return null;
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function safeLink(text, rawUrl, className) {
+        const href = safeHttpUrl(rawUrl);
+        if (!href) {
+          return el('span', className || '', text);
+        }
+        const a = el('a', className || '', text);
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return a;
+      }
+
+      function countryCodeToFlag(code) {
+        if (typeof code !== 'string' || !/^[A-Za-z]{2}$/.test(code)) return '';
+        const upper = code.toUpperCase();
+        return String.fromCodePoint(
+          0x1F1E6 + (upper.charCodeAt(0) - 65),
+          0x1F1E6 + (upper.charCodeAt(1) - 65)
+        );
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      async function copyToClipboard(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg);
+        } catch (_) {
+          showToast('Could not copy automatically — please check browser clipboard permissions.');
+        }
+      }
+
+      function formatDuration(seconds) {
+        if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return '';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return mins + ':' + String(secs).padStart(2, '0');
+      }
+
+      function formatViews(count) {
+        if (typeof count !== 'number' || !Number.isFinite(count) || count < 0) return '';
+        if (count >= 1000000) return (count / 1000000).toFixed(1).replace(/\.0$/, '') + 'M views';
+        if (count >= 1000) return (count / 1000).toFixed(1).replace(/\.0$/, '') + 'K views';
+        return count + ' views';
+      }
+
+      // ---------- Stale Brief Calculation (Europe/Amsterdam weekday schedule) ----------
+      function getExpectedLatestWeekdayDateStr(now) {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Amsterdam',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(now);
+
+        const map = {};
+        for (const p of parts) map[p.type] = p.value;
+        const year = Number(map.year);
+        const month = Number(map.month);
+        const day = Number(map.day);
+        const hour = Number(map.hour) % 24;
+
+        // Work with a UTC midnight calendar date representing Amsterdam's current calendar day.
+        const cursor = new Date(Date.UTC(year, month - 1, day));
+        const dow = cursor.getUTCDay(); // 0=Sun, 1=Mon..5=Fri, 6=Sat
+
+        if (dow === 6) {
+          cursor.setUTCDate(cursor.getUTCDate() - 1); // Saturday -> Friday
+        } else if (dow === 0) {
+          cursor.setUTCDate(cursor.getUTCDate() - 2); // Sunday -> Friday
+        } else if (hour < 8) {
+          // Weekday before 08:00 Amsterdam time -> previous weekday
+          cursor.setUTCDate(cursor.getUTCDate() - (dow === 1 ? 3 : 1));
+        }
+
+        const y = cursor.getUTCFullYear();
+        const m = String(cursor.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(cursor.getUTCDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function updateStaleBanner() {
+        if (!state.latestBrief || typeof state.latestBrief.date !== 'string') {
+          staleWarning.classList.add('hidden');
+          return;
+        }
+        const expectedDate = getExpectedLatestWeekdayDateStr(new Date());
+        if (state.latestBrief.date < expectedDate) {
+          staleWarningText.textContent =
+            'This brief is from ' + (state.latestBrief.date_label || state.latestBrief.date) +
+            ' and is older than the most recent weekday run (' + expectedDate +
+            ' before 8:00 AM Amsterdam time). Check the workflow logs if today’s run has not published yet.';
+          staleWarning.classList.remove('hidden');
+        } else {
+          staleWarning.classList.add('hidden');
+        }
+      }
+
+      // ---------- Search & Matching ("What are you looking for?") ----------
+      function tokenizeQuery(raw) {
+        const cleaned = (raw || '').toLowerCase().trim();
+        if (!cleaned) return { phrase: '', tokens: [] };
+        const rawTokens = cleaned.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
+        const filtered = rawTokens.filter((t) => !STOP_WORDS.has(t));
+        const tokens = filtered.length > 0 ? filtered : rawTokens;
+        return { phrase: cleaned, tokens: Array.from(new Set(tokens)) };
+      }
+
+      function scoreTextAgainstQuery(haystack, queryInfo) {
+        if (!queryInfo.phrase) return 0;
+        const lower = (haystack || '').toLowerCase();
+        if (!lower) return 0;
+        let score = 0;
+        if (lower.includes(queryInfo.phrase)) {
+          score += 10;
+        }
+        for (const tok of queryInfo.tokens) {
+          if (lower.includes(tok)) {
+            score += 3;
+          }
+        }
+        return score;
+      }
+
+      function formatCardSearchText(fmt) {
+        const parts = [
+          fmt.title,
+          fmt.hook_example,
+          fmt.why_it_works,
+          fmt.shot_idea,
+          ...(Array.isArray(fmt.platforms) ? fmt.platforms : []),
+          ...(Array.isArray(fmt.best_verticals) ? fmt.best_verticals : []),
+          ...((Array.isArray(fmt.sources) ? fmt.sources : []).map((s) => s.title || ''))
+        ];
+        return parts.join(' ');
+      }
+
+      function editingShiftSearchText(es) {
+        if (!es) return '';
+        return [
+          es.title,
+          es.description,
+          ...((Array.isArray(es.sources) ? es.sources : []).map((s) => s.title || ''))
+        ].join(' ');
+      }
+
+      function takeawaySearchText(tk, regionCode, countryName) {
+        const parts = [
+          regionCode,
+          countryName,
+          tk.angle,
+          tk.why_local_now,
+          tk.shot_idea,
+          tk.basis === 'local_signal' ? 'local signal' : 'adapted from global',
+          ...((Array.isArray(tk.sources) ? tk.sources : []).map((s) => s.title || ''))
+        ];
+        return parts.join(' ');
+      }
+
+      function evaluateBriefMatches(brief, queryInfo) {
+        const counts = { GLOBAL: 0, total: 0 };
+        if (!brief || !queryInfo.phrase) return counts;
+
+        const g = brief.global || {};
+        const formats = Array.isArray(g.formats) ? g.formats : [];
+        for (const fmt of formats) {
+          if (scoreTextAgainstQuery(formatCardSearchText(fmt), queryInfo) > 0) {
+            counts.GLOBAL += 1;
+            counts.total += 1;
+          }
+        }
+        if (g.editing_shift && scoreTextAgainstQuery(editingShiftSearchText(g.editing_shift), queryInfo) > 0) {
+          counts.GLOBAL += 1;
+          counts.total += 1;
+        }
+        if (g.summary && scoreTextAgainstQuery(g.summary, queryInfo) > 0 && counts.GLOBAL === 0) {
+          counts.GLOBAL += 1;
+          counts.total += 1;
+        }
+
+        const regions = brief.regions || {};
+        for (const [code, reg] of Object.entries(regions)) {
+          let regMatches = 0;
+          const tks = Array.isArray(reg.takeaways) ? reg.takeaways : [];
+          for (const tk of tks) {
+            if (scoreTextAgainstQuery(takeawaySearchText(tk, code, reg.country_name || code), queryInfo) > 0) {
+              regMatches += 1;
+            }
+          }
+          counts[code] = regMatches;
+          counts.total += regMatches;
+        }
+        return counts;
+      }
+
+      async function hydrateArchiveCacheForSearch() {
+        if (state.archiveHydrating || !state.archiveIndex.length) return;
+        const missing = state.archiveIndex.filter((e) => e.date && !state.archiveCache.has(e.date));
+        if (!missing.length) return;
+        state.archiveHydrating = true;
+        try {
+          await Promise.allSettled(
+            missing.map(async (entry) => {
+              const filePath = entry.file ? './data/' + entry.file : './data/briefs/' + entry.date + '.json';
+              const res = await fetch(filePath, { cache: 'no-store' });
+              if (res.ok) {
+                const json = await res.json();
+                state.archiveCache.set(entry.date, json);
+              }
+            })
+          );
+        } finally {
+          state.archiveHydrating = false;
+          if (state.nicheQuery.trim()) {
+            renderSearchStatusAndArchiveMatches();
+          }
+        }
+      }
+
+      function findArchiveMatches(queryInfo) {
+        if (!queryInfo.phrase) return [];
+        const activeDate = state.activeBrief ? state.activeBrief.date : null;
+        const matches = [];
+
+        for (const entry of state.archiveIndex) {
+          if (!entry.date || entry.date === activeDate) continue;
+          const cached = state.archiveCache.get(entry.date);
+          if (cached) {
+            const evalCounts = evaluateBriefMatches(cached, queryInfo);
+            if (evalCounts.total > 0) {
+              const matchedTitles = [];
+              for (const fmt of (cached.global && cached.global.formats) || []) {
+                if (scoreTextAgainstQuery(formatCardSearchText(fmt), queryInfo) > 0) {
+                  matchedTitles.push(fmt.title);
+                }
+              }
+              for (const [code, reg] of Object.entries(cached.regions || {})) {
+                for (const tk of reg.takeaways || []) {
+                  if (scoreTextAgainstQuery(takeawaySearchText(tk, code, reg.country_name || code), queryInfo) > 0) {
+                    matchedTitles.push(code + ': ' + tk.angle);
+                  }
+                }
+              }
+              if (!matchedTitles.length && cached.global && cached.global.summary && scoreTextAgainstQuery(cached.global.summary, queryInfo) > 0) {
+                matchedTitles.push(cached.global.summary);
+              }
+              matches.push({
+                date: entry.date,
+                date_label: entry.date_label || entry.date,
+                count: evalCounts.total,
+                titles: matchedTitles.slice(0, 3)
+              });
+            }
+          } else {
+            // Fallback to archive summary before full brief finishes loading
+            if (scoreTextAgainstQuery(entry.summary || '', queryInfo) > 0) {
+              matches.push({
+                date: entry.date,
+                date_label: entry.date_label || entry.date,
+                count: 1,
+                titles: [entry.summary]
+              });
+            }
+          }
+        }
+        return matches;
+      }
+
+      // ---------- Prompt & Shot Brief Builders ----------
+      function buildSourcesLines(sources) {
+        if (!Array.isArray(sources) || !sources.length) return ['None listed'];
+        const lines = [];
+        for (const s of sources) {
+          const href = safeHttpUrl(s && s.url);
+          if (!href) continue;
+          const datePart = s.published ? ' (' + s.published + ')' : '';
+          lines.push('- ' + (s.title || href) + datePart + ': ' + href);
+        }
+        return lines.length ? lines : ['None listed'];
+      }
+
+      function buildShotBriefText(card) {
+        const lines = [
+          'UGC SHOT BRIEF — ' + card.title,
+          card.subtitle ? card.subtitle : '',
+          card.hook ? 'Hook: ' + card.hook : '',
+          card.why ? 'Why it works: ' + card.why : '',
+          '15–30s Phone Shot Idea: ' + card.shotIdea,
+          'Sources:',
+          ...buildSourcesLines(card.sources)
+        ].filter(Boolean);
+        return lines.join('\n');
+      }
+
+      function buildAdaptPromptText(card) {
+        const userGoal = state.nicheQuery.trim();
+        const goalLine = userGoal || '[Describe your niche, product, audience, or campaign goal here]';
+        const lines = [
+          'Adapt this short-form UGC trend into a concrete 15–30 second smartphone video script and shot list for my niche.',
+          '',
+          'My niche / product / goal:',
+          goalLine,
+          '',
+          'Trend format:',
+          card.title,
+          card.platforms && card.platforms.length ? 'Platforms: ' + card.platforms.join(', ') : '',
+          card.hook ? 'Hook example: ' + card.hook : '',
+          card.why ? 'Why it works: ' + card.why : '',
+          'Baseline shot idea: ' + card.shotIdea,
+          '',
+          'Source links:',
+          ...buildSourcesLines(card.sources),
+          '',
+          'Please return:',
+          '1. Three 3-second opening hook options tailored to my niche (visual + spoken line).',
+          '2. A beat-by-beat 15–30 second smartphone shot list (framing, action, on-screen text).',
+          '3. One low-friction call to action that fits organically.'
+        ].filter((line) => line !== undefined);
+        return lines.join('\n');
+      }
+
+      // ---------- UI Builders ----------
+      function buildSourcesBlock(sources) {
+        const wrapper = el('div', 'pt-3 mt-3 border-t border-stone-100 dark:border-slate-800 space-y-1.5');
+        wrapper.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400', 'Sources'));
+
+        if (!Array.isArray(sources) || !sources.length) {
+          wrapper.appendChild(el('p', 'text-xs text-slate-500 dark:text-slate-400', 'Linked to regional short-video signals.'));
+          return wrapper;
+        }
+
+        const list = el('ul', 'space-y-1.5');
+        for (const src of sources) {
+          const href = safeHttpUrl(src && src.url);
+          if (!href) continue;
+          const li = el('li', 'text-xs flex items-baseline justify-between gap-2');
+          const link = safeLink(
+            src.title || href,
+            href,
+            'text-indigo-700 dark:text-indigo-400 hover:underline leading-snug break-words'
+          );
+          li.appendChild(link);
+          if (src.published) {
+            li.appendChild(el('span', 'text-[11px] text-slate-400 dark:text-slate-500 shrink-0 tabular-nums', src.published));
+          }
+          list.appendChild(li);
+        }
+        wrapper.appendChild(list);
+        return wrapper;
+      }
+
+      function buildCardActions(cardPayload) {
+        const bar = el('div', 'pt-3.5 mt-3.5 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center gap-2');
+
+        const copyBtn = el(
+          'button',
+          'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-700 transition cursor-pointer',
+          'Copy shot brief'
+        );
+        copyBtn.type = 'button';
+        copyBtn.addEventListener('click', () => {
+          copyToClipboard(buildShotBriefText(cardPayload), 'Shot brief copied to clipboard');
+        });
+
+        const adaptBtn = el(
+          'button',
+          'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 transition cursor-pointer',
+          'Adapt for my niche'
+        );
+        adaptBtn.type = 'button';
+        adaptBtn.addEventListener('click', () => {
+          const hasText = Boolean(state.nicheQuery.trim());
+          copyToClipboard(
+            buildAdaptPromptText(cardPayload),
+            hasText
+              ? 'Copied ready-made prompt with your niche — paste into Gemini or any assistant'
+              : 'Copied prompt template — type your niche above or fill in the placeholder'
+          );
+        });
+
+        bar.appendChild(copyBtn);
+        bar.appendChild(adaptBtn);
+        return bar;
+      }
+
+      function buildPlatformBadge(platform) {
+        const colors = {
+          TikTok: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70',
+          Reels: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200/80 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/70',
+          Shorts: 'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/70'
+        };
+        const cls = colors[platform] || 'bg-stone-100 text-slate-700 border-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+        return el('span', 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ' + cls, platform);
+      }
+
+      function renderFormatCard(fmt, isMatch) {
+        const card = el(
+          'article',
+          'rounded-2xl border p-4 sm:p-5 bg-white dark:bg-slate-900 shadow-xs flex flex-col justify-between transition ' +
+            (isMatch
+              ? 'border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-300/60 dark:ring-indigo-600/50'
+              : 'border-stone-200 dark:border-slate-800')
+        );
+
+        const body = el('div', 'space-y-3');
+
+        // Top badges row
+        const badges = el('div', 'flex flex-wrap items-center gap-1.5');
+        if (isMatch) {
+          badges.appendChild(
+            el('span', 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white', 'Match')
+          );
+        }
+        for (const p of Array.isArray(fmt.platforms) ? fmt.platforms : []) {
+          badges.appendChild(buildPlatformBadge(p));
+        }
+        body.appendChild(badges);
+
+        body.appendChild(el('h3', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug', fmt.title || 'Untitled format'));
+
+        // Hook example
+        const hookBox = el('div', 'rounded-xl bg-stone-50 dark:bg-slate-950/70 border border-stone-200/70 dark:border-slate-800 p-3');
+        hookBox.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1', 'Hook Example'));
+        hookBox.appendChild(el('p', 'text-sm text-slate-800 dark:text-slate-200 leading-relaxed', fmt.hook_example || ''));
+        body.appendChild(hookBox);
+
+        // Why it works
+        const whyBox = el('div', '');
+        whyBox.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1', 'Why It Works'));
+        whyBox.appendChild(el('p', 'text-sm text-slate-700 dark:text-slate-300 leading-relaxed', fmt.why_it_works || ''));
+        body.appendChild(whyBox);
+
+        // Shot idea
+        const shotBox = el('div', 'rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/60 p-3');
+        shotBox.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1', '15–30s Phone Shot Idea'));
+        shotBox.appendChild(el('p', 'text-sm text-slate-800 dark:text-slate-200 leading-relaxed', fmt.shot_idea || ''));
+        body.appendChild(shotBox);
+
+        // Best verticals
+        if (Array.isArray(fmt.best_verticals) && fmt.best_verticals.length) {
+          const vWrap = el('div', 'flex flex-wrap items-center gap-1.5 pt-1');
+          vWrap.appendChild(el('span', 'text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1', 'Fits well:'));
+          for (const v of fmt.best_verticals) {
+            vWrap.appendChild(
+              el('span', 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300', v)
+            );
+          }
+          body.appendChild(vWrap);
+        }
+
+        card.appendChild(body);
+
+        const footerWrap = el('div', '');
+        footerWrap.appendChild(buildSourcesBlock(fmt.sources));
+        footerWrap.appendChild(
+          buildCardActions({
+            title: fmt.title || '',
+            platforms: fmt.platforms || [],
+            hook: fmt.hook_example || '',
+            why: fmt.why_it_works || '',
+            shotIdea: fmt.shot_idea || '',
+            sources: fmt.sources || []
+          })
+        );
+        card.appendChild(footerWrap);
+
+        return card;
+      }
+
+      function renderEditingShiftCard(es, isMatch) {
+        const card = el(
+          'article',
+          'rounded-2xl border p-4 sm:p-5 bg-gradient-to-br from-white to-stone-50 dark:from-slate-900 dark:to-slate-900/80 shadow-xs ' +
+            (isMatch
+              ? 'border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-300/60 dark:ring-indigo-600/50'
+              : 'border-stone-200 dark:border-slate-800')
+        );
+
+        const header = el('div', 'flex flex-wrap items-center gap-2 mb-2');
+        header.appendChild(
+          el('span', 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900', 'Editing Shift')
+        );
+        if (isMatch) {
+          header.appendChild(
+            el('span', 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white', 'Match')
+          );
+        }
+        card.appendChild(header);
+        card.appendChild(el('h3', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white', es.title || 'Editing & Pacing Shift'));
+        card.appendChild(el('p', 'text-sm text-slate-700 dark:text-slate-300 leading-relaxed mt-2', es.description || ''));
+        card.appendChild(buildSourcesBlock(es.sources));
+        card.appendChild(
+          buildCardActions({
+            title: 'Editing Shift: ' + (es.title || ''),
+            why: es.description || '',
+            shotIdea: 'Apply this editing shift to your next 15–30 second smartphone clip: ' + (es.description || ''),
+            sources: es.sources || []
+          })
+        );
+        return card;
+      }
+
+      function renderGlobalView() {
+        const brief = state.activeBrief;
+        const g = (brief && brief.global) || {};
+        const queryInfo = tokenizeQuery(state.nicheQuery);
+        const container = el('div', 'space-y-5');
+
+        // Summary Banner
+        if (g.summary) {
+          const banner = el('div', 'rounded-2xl border border-indigo-200/80 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/35 p-4 sm:p-5');
+          banner.appendChild(el('div', 'text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1', 'Global Takeaway'));
+          banner.appendChild(el('p', 'text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 leading-relaxed', g.summary));
+          container.appendChild(banner);
+        }
+
+        const allFormats = Array.isArray(g.formats) ? g.formats : [];
+
+        // Platform Filter Bar
+        const filterRow = el('div', 'flex flex-wrap items-center justify-between gap-3');
+        const pillsWrap = el('div', 'flex flex-wrap items-center gap-1.5');
+        pillsWrap.setAttribute('role', 'group');
+        pillsWrap.setAttribute('aria-label', 'Filter by platform');
+
+        for (const plat of ALLOWED_PLATFORMS) {
+          const count = plat === 'All'
+            ? allFormats.length
+            : allFormats.filter((f) => Array.isArray(f.platforms) && f.platforms.includes(plat)).length;
+          const active = state.platformFilter === plat;
+          const btn = el(
+            'button',
+            'min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ' +
+              (active
+                ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white'
+                : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-stone-200 dark:border-slate-700 hover:bg-stone-100 dark:hover:bg-slate-800'),
+            plat + ' (' + count + ')'
+          );
+          btn.type = 'button';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.addEventListener('click', () => {
+            state.platformFilter = plat;
+            renderContent();
+          });
+          pillsWrap.appendChild(btn);
+        }
+        filterRow.appendChild(pillsWrap);
+        container.appendChild(filterRow);
+
+        // Filter & sort formats (matches first when searching)
+        const filtered = allFormats
+          .filter((f) => state.platformFilter === 'All' || (Array.isArray(f.platforms) && f.platforms.includes(state.platformFilter)))
+          .map((fmt, idx) => ({
+            fmt,
+            idx,
+            score: scoreTextAgainstQuery(formatCardSearchText(fmt), queryInfo)
+          }))
+          .sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+
+        if (!filtered.length) {
+          container.appendChild(
+            el('div', 'rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center text-sm text-slate-600 dark:text-slate-400',
+              'No formats tagged specifically for ' + state.platformFilter + ' in this brief. Switch back to "All" to view every format.')
+          );
+        } else {
+          const grid = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-4');
+          for (const item of filtered) {
+            grid.appendChild(renderFormatCard(item.fmt, queryInfo.phrase !== '' && item.score > 0));
+          }
+          container.appendChild(grid);
+        }
+
+        // Editing Shift Card
+        if (g.editing_shift) {
+          const esScore = scoreTextAgainstQuery(editingShiftSearchText(g.editing_shift), queryInfo);
+          container.appendChild(renderEditingShiftCard(g.editing_shift, queryInfo.phrase !== '' && esScore > 0));
+        }
+
+        return container;
+      }
+
+      function renderRegionalView(regionCode) {
+        const brief = state.activeBrief;
+        const reg = (brief && brief.regions && brief.regions[regionCode]) || { country_name: regionCode, takeaways: [] };
+        const countryName = reg.country_name || regionCode;
+        const queryInfo = tokenizeQuery(state.nicheQuery);
+
+        const ytRegions = state.youtubeData && state.youtubeData.regions ? state.youtubeData.regions : null;
+        const ytMatchesActiveDate = Boolean(
+          state.youtubeData &&
+          state.youtubeData.date &&
+          brief &&
+          state.youtubeData.date === brief.date
+        );
+        const ytRegion = ytRegions && ytMatchesActiveDate ? ytRegions[regionCode] : null;
+        const videos = ytRegion && Array.isArray(ytRegion.videos) ? ytRegion.videos : [];
+        const videosById = new Map(videos.map((v) => [v.video_id, v]));
+
+        const layout = el('div', 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start');
+
+        // Left: Takeaways
+        const left = el('div', 'lg:col-span-7 space-y-4');
+        const headingRow = el('div', 'flex items-center justify-between gap-2');
+        headingRow.appendChild(el('h2', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white', countryName + ' Takeaways'));
+        left.appendChild(headingRow);
+
+        const takeaways = Array.isArray(reg.takeaways) ? reg.takeaways : [];
+        const rankedTakeaways = takeaways
+          .map((tk, idx) => ({
+            tk,
+            idx,
+            score: scoreTextAgainstQuery(takeawaySearchText(tk, regionCode, countryName), queryInfo)
+          }))
+          .sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+
+        if (!rankedTakeaways.length) {
+          left.appendChild(
+            el('div', 'rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-600 dark:text-slate-400',
+              'No regional takeaways were published for ' + countryName + ' in this brief.')
+          );
+        } else {
+          for (const item of rankedTakeaways) {
+            const tk = item.tk;
+            const isMatch = queryInfo.phrase !== '' && item.score > 0;
+            const isLocal = tk.basis === 'local_signal';
+
+            const card = el(
+              'article',
+              'rounded-2xl border p-4 sm:p-5 bg-white dark:bg-slate-900 shadow-xs space-y-3 ' +
+                (isMatch
+                  ? 'border-indigo-400 dark:border-indigo-500 ring-1 ring-indigo-300/60 dark:ring-indigo-600/50'
+                  : 'border-stone-200 dark:border-slate-800')
+            );
+
+            const badges = el('div', 'flex flex-wrap items-center gap-1.5');
+            if (isMatch) {
+              badges.appendChild(
+                el('span', 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white', 'Match')
+              );
+            }
+            badges.appendChild(
+              el(
+                'span',
+                'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' +
+                  (isLocal
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70'
+                    : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'),
+                isLocal ? 'Local signal' : 'Adapted from global'
+              )
+            );
+            card.appendChild(badges);
+
+            card.appendChild(el('h3', 'text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug', tk.angle || 'Regional Angle'));
+
+            const whyWrap = el('div', '');
+            whyWrap.appendChild(
+              el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1', isLocal ? 'Why Local Now' : 'Why This Adaptation Fits')
+            );
+            whyWrap.appendChild(el('p', 'text-sm text-slate-700 dark:text-slate-300 leading-relaxed', tk.why_local_now || ''));
+            card.appendChild(whyWrap);
+
+            const shotWrap = el('div', 'rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-900/60 p-3');
+            shotWrap.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1', '15–30s Phone Shot Idea'));
+            shotWrap.appendChild(el('p', 'text-sm text-slate-800 dark:text-slate-200 leading-relaxed', tk.shot_idea || ''));
+            card.appendChild(shotWrap);
+
+            // Referenced YouTube Video Links
+            if (Array.isArray(tk.video_ids) && tk.video_ids.length) {
+              const vChips = el('div', 'flex flex-wrap items-center gap-1.5 pt-1');
+              vChips.appendChild(el('span', 'text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1', 'Referenced videos:'));
+              for (const vid of tk.video_ids) {
+                if (typeof vid !== 'string' || !vid.trim()) continue;
+                const matched = videosById.get(vid);
+                const ytUrl = 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid.trim());
+                const label = matched ? matched.title : 'Watch on YouTube (' + vid.trim() + ')';
+                const link = safeLink(
+                  label,
+                  ytUrl,
+                  'inline-flex items-center max-w-full truncate px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-slate-700 transition'
+                );
+                vChips.appendChild(link);
+              }
+              card.appendChild(vChips);
+            }
+
+            card.appendChild(buildSourcesBlock(tk.sources));
+            card.appendChild(
+              buildCardActions({
+                title: countryName + ' — ' + (tk.angle || ''),
+                subtitle: isLocal ? 'Basis: Local signal' : 'Basis: Adapted from global',
+                why: tk.why_local_now || '',
+                shotIdea: tk.shot_idea || '',
+                sources: tk.sources || []
+              })
+            );
+
+            left.appendChild(card);
+          }
+        }
+
+        // Right: Recent popular short videos (YouTube)
+        const right = el('aside', 'lg:col-span-5 rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs space-y-3');
+        const rightHeader = el('div', 'space-y-1');
+        rightHeader.appendChild(el('h2', 'text-base font-bold text-slate-900 dark:text-white', 'Recent popular short videos'));
+        rightHeader.appendChild(
+          el(
+            'p',
+            'text-xs text-slate-500 dark:text-slate-400 leading-relaxed',
+            'YouTube videos (3 minutes or less) from the last 7 days viewable in ' + countryName + '. Viewability reflects region availability, not necessarily where a video was filmed.'
+          )
+        );
+        right.appendChild(rightHeader);
+
+        if (!ytMatchesActiveDate && state.isArchiveView) {
+          right.appendChild(
+            el('div', 'rounded-xl bg-stone-50 dark:bg-slate-950/70 border border-stone-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed',
+              'YouTube short-video lists are refreshed daily and are not archived in git. Return to the latest brief to view today’s recent popular short videos.')
+          );
+        } else if (!videos.length) {
+          const emptyMsg = (ytRegion && ytRegion.note)
+            ? ytRegion.note
+            : 'No recent popular short-video signals were available for ' + countryName + ' in this run.';
+          right.appendChild(
+            el('div', 'rounded-xl bg-stone-50 dark:bg-slate-950/70 border border-stone-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed', emptyMsg)
+          );
+        } else {
+          const vList = el('ul', 'divide-y divide-stone-100 dark:divide-slate-800');
+          for (const v of videos) {
+            const li = el('li', 'py-3 first:pt-1 last:pb-0 space-y-1');
+            const watchUrl = safeHttpUrl(v.url) || ('https://www.youtube.com/watch?v=' + encodeURIComponent(v.video_id || ''));
+            const link = safeLink(
+              v.title || 'Watch on YouTube',
+              watchUrl,
+              'text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-indigo-400 leading-snug block'
+            );
+            li.appendChild(link);
+
+            const metaParts = [
+              v.channel || '',
+              formatViews(v.view_count),
+              formatDuration(v.duration_seconds),
+              v.published || ''
+            ].filter(Boolean);
+            li.appendChild(el('div', 'text-xs text-slate-500 dark:text-slate-400', metaParts.join(' · ')));
+            vList.appendChild(li);
+          }
+          right.appendChild(vList);
+        }
+
+        layout.appendChild(left);
+        layout.appendChild(right);
+        return layout;
+      }
+
+      function renderTabs() {
+        clearNode(tabsBar);
+        const brief = state.activeBrief;
+        if (!brief) return;
+
+        const queryInfo = tokenizeQuery(state.nicheQuery);
+        const matchCounts = evaluateBriefMatches(brief, queryInfo);
+
+        const tabs = [{ id: 'GLOBAL', label: 'Global', flag: '🌐' }];
+        const ytRegions = (state.youtubeData && state.youtubeData.regions) || {};
+
+        for (const [code, reg] of Object.entries(brief.regions || {})) {
+          const flag = (ytRegions[code] && ytRegions[code].flag) || countryCodeToFlag(code);
+          tabs.push({
+            id: code,
+            label: (reg && reg.country_name) ? reg.country_name : code,
+            code: code,
+            flag: flag
+          });
+        }
+
+        // Ensure activeTab exists in current brief
+        if (!tabs.some((t) => t.id === state.activeTab)) {
+          state.activeTab = 'GLOBAL';
+        }
+
+        for (const tab of tabs) {
+          const active = state.activeTab === tab.id;
+          const btn = el(
+            'button',
+            'inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer shrink-0 ' +
+              (active
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800')
+          );
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+
+          if (tab.flag) {
+            btn.appendChild(el('span', 'text-sm leading-none', tab.flag));
+          }
+          btn.appendChild(el('span', '', tab.label));
+
+          const tabMatchCount = matchCounts[tab.id] || 0;
+          if (queryInfo.phrase && tabMatchCount > 0) {
+            btn.appendChild(
+              el(
+                'span',
+                'ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold ' +
+                  (active
+                    ? 'bg-white/20 text-white'
+                    : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-200'),
+                String(tabMatchCount)
+              )
+            );
+          }
+
+          btn.addEventListener('click', () => {
+            state.activeTab = tab.id;
+            renderTabs();
+            renderContent();
+          });
+          tabsBar.appendChild(btn);
+        }
+      }
+
+      function renderSearchStatusAndArchiveMatches() {
+        const raw = state.nicheQuery.trim();
+        nicheClearBtn.classList.toggle('hidden', !raw);
+
+        if (!raw || !state.activeBrief) {
+          searchStatus.classList.add('hidden');
+          archiveSearchResults.classList.add('hidden');
+          clearNode(archiveSearchResults);
+          return;
+        }
+
+        const queryInfo = tokenizeQuery(raw);
+        const currentCounts = evaluateBriefMatches(state.activeBrief, queryInfo);
+        const archMatches = findArchiveMatches(queryInfo);
+        const totalArchCards = archMatches.reduce((acc, m) => acc + m.count, 0);
+
+        searchStatus.classList.remove('hidden');
+        clearNode(searchStatus);
+
+        if (currentCounts.total === 0 && archMatches.length === 0) {
+          searchStatus.className = 'mt-2.5 rounded-lg bg-stone-100 dark:bg-slate-800/80 px-3 py-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300';
+          searchStatus.textContent =
+            'No direct matches found for "' + raw + '" in this brief or the archive — showing all cards below. Use "Adapt for my niche" on any card to tailor it.';
+        } else {
+          searchStatus.className = 'mt-2.5 text-xs sm:text-sm text-indigo-700 dark:text-indigo-300 font-medium';
+          const parts = [];
+          if (currentCounts.total > 0) {
+            parts.push(currentCounts.total + ' matching card' + (currentCounts.total === 1 ? '' : 's') + ' placed first across tabs');
+          } else {
+            parts.push('No direct matches on this brief (showing all cards)');
+          }
+          if (archMatches.length > 0) {
+            parts.push(totalArchCards + ' match' + (totalArchCards === 1 ? '' : 'es') + ' in ' + archMatches.length + ' archived brief' + (archMatches.length === 1 ? '' : 's'));
+          }
+          searchStatus.textContent = parts.join(' · ');
+        }
+
+        clearNode(archiveSearchResults);
+        if (archMatches.length > 0) {
+          archiveSearchResults.classList.remove('hidden');
+          archiveSearchResults.appendChild(
+            el('div', 'text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400', 'Matching archived briefs')
+          );
+          const list = el('div', 'flex flex-wrap gap-2');
+          for (const m of archMatches.slice(0, 6)) {
+            const btn = el(
+              'button',
+              'text-left px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-950 hover:border-indigo-400 dark:hover:border-indigo-500 transition cursor-pointer max-w-xs'
+            );
+            btn.type = 'button';
+            btn.appendChild(el('div', 'text-xs font-semibold text-indigo-700 dark:text-indigo-400', m.date_label + ' (' + m.count + ')'));
+            if (m.titles.length) {
+              btn.appendChild(el('div', 'text-[11px] text-slate-600 dark:text-slate-400 truncate', m.titles.join(' · ')));
+            }
+            btn.addEventListener('click', () => openArchivedBrief(m.date));
+            list.appendChild(btn);
+          }
+          archiveSearchResults.appendChild(list);
+        } else {
+          archiveSearchResults.classList.add('hidden');
+        }
+      }
+
+      function renderContent() {
+        clearNode(appContent);
+        if (!state.activeBrief) {
+          const empty = el('div', 'rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-2');
+          empty.appendChild(el('h2', 'text-base font-bold text-slate-900 dark:text-white', 'No brief published yet'));
+          empty.appendChild(
+            el('p', 'text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto',
+              'Today’s UGC brief could not be loaded yet. Run the GitHub Actions workflow or run python scripts/fetch_trends.py --dry-run locally to generate sample data.')
+          );
+          appContent.appendChild(empty);
+          return;
+        }
+
+        if (state.activeTab === 'GLOBAL') {
+          appContent.appendChild(renderGlobalView());
+        } else {
+          appContent.appendChild(renderRegionalView(state.activeTab));
+        }
+      }
+
+      function renderHeaderAndBanners() {
+        if (!state.activeBrief) {
+          dateBadge.textContent = 'No data';
+          archiveViewingBanner.classList.add('hidden');
+          return;
+        }
+        dateBadge.textContent = state.activeBrief.date_label || state.activeBrief.date || '';
+        updateStaleBanner();
+
+        if (state.isArchiveView) {
+          archiveViewingText.textContent =
+            'Viewing archived brief from ' + (state.activeBrief.date_label || state.activeBrief.date) + '.';
+          archiveViewingBanner.classList.remove('hidden');
+        } else {
+          archiveViewingBanner.classList.add('hidden');
+        }
+      }
+
+      function renderArchiveDrawerList() {
+        clearNode(archiveList);
+        if (!state.archiveIndex.length) {
+          archiveList.appendChild(
+            el('p', 'text-sm text-slate-500 dark:text-slate-400 p-2', 'No archived briefs available yet.')
+          );
+          return;
+        }
+
+        const activeDate = state.activeBrief ? state.activeBrief.date : null;
+        for (const entry of state.archiveIndex) {
+          const isSelected = entry.date === activeDate;
+          const btn = el(
+            'button',
+            'w-full text-left rounded-xl border p-3.5 transition cursor-pointer space-y-1 ' +
+              (isSelected
+                ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 dark:border-indigo-500'
+                : 'border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-stone-50 dark:hover:bg-slate-800/70')
+          );
+          btn.type = 'button';
+
+          const top = el('div', 'flex items-center justify-between gap-2');
+          top.appendChild(el('span', 'text-sm font-semibold text-slate-900 dark:text-white', entry.date_label || entry.date));
+          if (state.latestBrief && entry.date === state.latestBrief.date) {
+            top.appendChild(el('span', 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', 'Latest'));
+          }
+          btn.appendChild(top);
+
+          if (entry.summary) {
+            btn.appendChild(el('p', 'text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed', entry.summary));
+          }
+          if (entry.format_count) {
+            btn.appendChild(el('div', 'text-[11px] text-slate-500 dark:text-slate-400 pt-0.5', entry.format_count + ' global formats'));
+          }
+
+          btn.addEventListener('click', () => {
+            openArchivedBrief(entry.date);
+            closeArchiveDrawer();
+          });
+          archiveList.appendChild(btn);
+        }
+      }
+
+      function renderAll() {
+        renderHeaderAndBanners();
+        renderTabs();
+        renderSearchStatusAndArchiveMatches();
+        renderContent();
+        renderArchiveDrawerList();
+      }
+
+      async function openArchivedBrief(dateStr) {
+        if (state.latestBrief && dateStr === state.latestBrief.date) {
+          state.activeBrief = state.latestBrief;
+          state.isArchiveView = false;
+          renderAll();
+          return;
+        }
+        try {
+          let brief = state.archiveCache.get(dateStr);
+          if (!brief) {
+            const entry = state.archiveIndex.find((e) => e.date === dateStr);
+            const path = (entry && entry.file) ? './data/' + entry.file : './data/briefs/' + dateStr + '.json';
+            const res = await fetch(path, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            brief = await res.json();
+            state.archiveCache.set(dateStr, brief);
+          }
+          state.activeBrief = brief;
+          state.isArchiveView = true;
+          renderAll();
+        } catch (_) {
+          showToast('Could not load archived brief for ' + dateStr);
+        }
+      }
+
+      function openArchiveDrawer() {
+        archiveBackdrop.classList.remove('hidden');
+        archiveDrawer.classList.remove('hidden');
+        archiveCloseBtn.focus();
+      }
+
+      function closeArchiveDrawer() {
+        archiveBackdrop.classList.add('hidden');
+        archiveDrawer.classList.add('hidden');
+        archiveOpenBtn.focus();
+      }
+
+      // ---------- Events ----------
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem(STORAGE_THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (_) {}
+      });
+
+      archiveOpenBtn.addEventListener('click', openArchiveDrawer);
+      archiveCloseBtn.addEventListener('click', closeArchiveDrawer);
+      archiveBackdrop.addEventListener('click', closeArchiveDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !archiveDrawer.classList.contains('hidden')) {
+          closeArchiveDrawer();
+        }
+      });
+
+      backToLatestBtn.addEventListener('click', () => {
+        if (!state.latestBrief) return;
+        state.activeBrief = state.latestBrief;
+        state.isArchiveView = false;
+        renderAll();
+      });
+
+      nicheInput.addEventListener('input', () => {
+        state.nicheQuery = nicheInput.value;
+        try {
+          if (state.nicheQuery.trim()) {
+            localStorage.setItem(STORAGE_NICHE_KEY, state.nicheQuery);
+          } else {
+            localStorage.removeItem(STORAGE_NICHE_KEY);
+          }
+        } catch (_) {}
+        if (state.nicheQuery.trim()) {
+          hydrateArchiveCacheForSearch();
+        }
+        renderTabs();
+        renderSearchStatusAndArchiveMatches();
+        renderContent();
+      });
+
+      nicheClearBtn.addEventListener('click', () => {
+        nicheInput.value = '';
+        state.nicheQuery = '';
+        try {
+          localStorage.removeItem(STORAGE_NICHE_KEY);
+        } catch (_) {}
+        renderTabs();
+        renderSearchStatusAndArchiveMatches();
+        renderContent();
+        nicheInput.focus();
+      });
+
+      // ---------- Bootstrap ----------
+      async function init() {
+        try {
+          const savedQuery = localStorage.getItem(STORAGE_NICHE_KEY);
+          if (savedQuery) {
+            state.nicheQuery = savedQuery;
+            nicheInput.value = savedQuery;
+          }
+        } catch (_) {}
+
+        const [latestRes, archiveRes, ytRes] = await Promise.allSettled([
+          fetch('./data/latest.json', { cache: 'no-store' }),
+          fetch('./data/archive.json', { cache: 'no-store' }),
+          fetch('./data/youtube.json', { cache: 'no-store' })
+        ]);
+
+        if (latestRes.status === 'fulfilled' && latestRes.value.ok) {
+          try {
+            state.latestBrief = await latestRes.value.json();
+            state.activeBrief = state.latestBrief;
+            if (state.latestBrief && state.latestBrief.date) {
+              state.archiveCache.set(state.latestBrief.date, state.latestBrief);
+            }
+          } catch (_) {}
+        }
+
+        if (archiveRes.status === 'fulfilled' && archiveRes.value.ok) {
+          try {
+            const arch = await archiveRes.value.json();
+            if (Array.isArray(arch)) {
+              state.archiveIndex = arch;
+            }
+          } catch (_) {}
+        }
+
+        if (ytRes.status === 'fulfilled' && ytRes.value.ok) {
+          try {
+            state.youtubeData = await ytRes.value.json();
+          } catch (_) {}
+        }
+
+        renderAll();
+        if (state.nicheQuery.trim()) {
+          hydrateArchiveCacheForSearch();
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

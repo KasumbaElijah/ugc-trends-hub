@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Metricool Blog Fixture</title>
+    <link>https://metricool.com/</link>
+    <description>Social media and short-form video strategy</description>
+    <item>
+      <title>How to Make Product Demo Videos That Work on Social</title>
+      <link>https://metricool.com/product-demo-videos/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_1}}</pubDate>
+      <description><![CDATA[<p>Short-form product demos perform best when the first three seconds show the problem in real life before revealing the product in use.</p>]]></description>
+    </item>
+    <item>
+      <title>Fashion Brand Marketing Strategy: How Clothing Brands Use Social Media</title>
+      <link>https://metricool.com/fashion-brand-marketing-strategy/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_2}}</pubDate>
+      <description><![CDATA[<p>Apparel brands are pairing quick outfit try-on transitions with creator-led styling clips on TikTok and Instagram Reels.</p>]]></description>
+    </item>
+    <item>
+      <title>Owala Marketing: Turning Color Drops Into Content</title>
+      <link>https://metricool.com/owala-marketing/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_3}}</pubDate>
+      <description><![CDATA[<p>Limited-edition product drops spark unboxing reactions, side-by-side comparisons, and community wish-list videos across consumer goods.</p>]]></description>
+    </item>
+    <item>
+      <title>TikTok Statistics in 2027: Audience, Engagement, and Ad Data for Social Media Managers</title>
+      <link>https://metricool.com/tiktok-statistics/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_8}}</pubDate>
+      <description><![CDATA[<p>Benchmarks for TikTok watch-time retention, hook pacing, and short-form ad formats across verticals.</p>]]></description>
+    </item>
+    <item>
+      <title>Expired Archive Article That Should Be Filtered Out</title>
+      <link>https://metricool.com/expired-article/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_25}}</pubDate>
+      <description>Older than 14 days and must be excluded by Step A.</description>
+    </item>
+  </channel>
+</rss>

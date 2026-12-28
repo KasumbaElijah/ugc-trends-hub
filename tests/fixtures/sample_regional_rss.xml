@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Regional Digital &amp; Creator News Fixture</title>
+    <link>https://techjaja.com/</link>
+    <description>East African digital media and creator updates</description>
+    <item>
+      <title>Uganda's Top 20 Most-Watched YouTube Channels in 2026</title>
+      <link>https://techjaja.com/ugandas-top-20-most-watched-youtube-channels-in-2026/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_6}}</pubDate>
+      <description>Breakdown of Uganda's highest-performing YouTube creators across entertainment, news, comedy, and local storytelling.</description>
+    </item>
+    <item>
+      <title>DSales launches in Uganda with "Who's Your Plug?" campaign</title>
+      <link>https://techjaja.com/dsales-launches-in-uganda-with-whos-your-plug-campaign/</link>
+      <pubDate>{{RFC2822_DAYS_AGO_7}}</pubDate>
+      <description>A local Ugandan commerce campaign built around peer-recommendation prompts and street-style discovery hooks.</description>
+    </item>
+  </channel>
+</rss>

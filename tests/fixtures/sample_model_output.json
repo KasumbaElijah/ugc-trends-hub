@@ -1,0 +1,106 @@
+{
+  "global": {
+    "summary": "Short-form UGC is leaning into fast, unpolished proof: real-life problem demos in the first three seconds, limited-drop reaction clips, and pared-back camera edits that counter audience fatigue with overly synthetic visuals.",
+    "formats": [
+      {
+        "title": "3-Second Problem-First Product Demo",
+        "platforms": ["TikTok", "Reels", "Shorts"],
+        "hook_example": "Open on the messy everyday friction point with zero intro, then cut straight to the fix in action within three seconds.",
+        "why_it_works": "Viewers decide whether to stay before any brand name appears; leading with a recognizable problem earns watch time and makes the payoff feel earned rather than scripted.",
+        "best_verticals": ["Home & Kitchen", "Consumer Tech", "SaaS & Apps"],
+        "shot_idea": "Hold your phone at chest height, film 3 seconds of the annoying everyday task failing, snap-cut to one hand solving it with the product, and end on a 4-second close-up of the result with on-screen captions.",
+        "article_ids": ["a1", "a8"]
+      },
+      {
+        "title": "Micro-Drop Unboxing & Side-by-Side Comparison",
+        "platforms": ["TikTok", "Reels"],
+        "hook_example": "Put the newest colorway or seasonal release next to an older favorite and ask viewers which detail actually changed.",
+        "why_it_works": "Limited drops create natural urgency and invite comments from repeat buyers comparing finishes, sizing, or value without needing a hard sell.",
+        "best_verticals": ["Food & Beverage", "Consumer Goods", "Retail"],
+        "shot_idea": "Prop the phone on a table by a window, place both versions side by side, tap each item while naming two concrete differences in 20 seconds, and close with a quick poll caption.",
+        "article_ids": ["a3"]
+      },
+      {
+        "title": "Rapid Try-On & Context Swap",
+        "platforms": ["TikTok", "Reels"],
+        "hook_example": "Show one piece styled across three real daily situations using quick hand-cover or doorway cuts.",
+        "why_it_works": "Showing versatility in real lighting answers fit and use-case doubts faster than a studio lookbook and encourages saves for later shopping.",
+        "best_verticals": ["Fashion & Apparel", "Travel", "Fitness"],
+        "shot_idea": "Lean your phone against a mirror, record three 5-second clips in the same spot switching outer layers or accessories, trim dead air between clips, and add a crisp text label for each scenario.",
+        "article_ids": ["a2"]
+      },
+      {
+        "title": "Cross-Platform Native Repurpose Without Autoplay Crutches",
+        "platforms": ["TikTok", "Reels", "Shorts"],
+        "hook_example": "State the single clear takeaway on screen in the first frame so the clip works even if a viewer finds it via search or shares rather than endless scroll.",
+        "why_it_works": "Rising regulatory pressure on passive scroll loops rewards self-contained clips that deliver explicit value worth saving or sharing across multiple short-form apps.",
+        "best_verticals": ["Education", "Finance", "B2B Services"],
+        "shot_idea": "Film a tight 20-second talking-head clip in daylight with one printed checklist card in hand, point to three steps cleanly, and export without platform watermarks so it publishes natively everywhere.",
+        "article_ids": ["a4", "a8"]
+      }
+    ],
+    "editing_shift": {
+      "title": "Raw Camera Look Over Heavy AI Polish",
+      "description": "Audience pushback against over-processed generative visuals is pushing creators back toward natural daylight, handheld framing, minimal filters, and visible texture so short-form ads feel credibly human.",
+      "article_ids": ["a5"]
+    }
+  },
+  "regions": {
+    "NL": {
+      "takeaways": [
+        {
+          "angle": "Understated Everyday Utility Demos",
+          "why_local_now": "Recent popular short videos viewable in the Netherlands favor calm, natural-light routine clips and quick texture checks over loud hype.",
+          "shot_idea": "Film a quiet 20-second morning routine clip beside a kitchen or bathroom window, show the product in real time with Dutch or English subtitles, and skip dramatic sound effects.",
+          "basis": "local_signal",
+          "video_ids": ["v1", "v2"],
+          "article_ids": ["a1"]
+        }
+      ]
+    },
+    "US": {
+      "takeaways": [
+        {
+          "angle": "Direct Friction Callouts & Seasonal Drop Comparisons",
+          "why_local_now": "Recent popular short videos viewable in the US pair blunt first-second friction callouts with side-by-side seasonal product comparisons.",
+          "shot_idea": "Start tightly framed on a cluttered desk or older item for 2 seconds, voice over a blunt one-line problem statement, then cut straight to the side-by-side upgrade in 20 seconds.",
+          "basis": "local_signal",
+          "video_ids": ["v3", "v4"],
+          "article_ids": ["a1", "a3"]
+        }
+      ]
+    },
+    "GB": {
+      "takeaways": [
+        {
+          "angle": "Practical Small-Space & Commute Proof",
+          "why_local_now": "Recent popular short videos viewable in the UK lean into relatable everyday constraints like rainy commutes and compact kitchens.",
+          "shot_idea": "Film a 25-second real-time test in a real hallway or compact kitchen counter showing how the item saves time or space during a typical weekday rush.",
+          "basis": "local_signal",
+          "video_ids": ["v5", "v6"],
+          "article_ids": ["a2"]
+        }
+      ]
+    },
+    "UG": {
+      "takeaways": [
+        {
+          "angle": "Peer-Recommendation 'Plug' Discovery Prompts",
+          "why_local_now": "Recent Ugandan campaign coverage highlights word-of-mouth discovery prompts and strong local interest in relatable creator storytelling on YouTube.",
+          "shot_idea": "Film a 20-second handheld street-style or shopfront clip opening with a friend asking where you got an item, followed by a quick live demo and clear price or ordering cue.",
+          "basis": "local_signal",
+          "video_ids": [],
+          "article_ids": ["a6", "a7"]
+        },
+        {
+          "angle": "Adapted From Global: 3-Second Problem-First Mobile Demos",
+          "why_local_now": "No qualifying YouTube short-video signals were returned for Uganda in this run; this takeaway adapts the global problem-first demo format for fast mobile viewing.",
+          "shot_idea": "Record in bright outdoor shade on a single smartphone take, demonstrate the before-and-after result within 15 seconds with bold captions readable on small screens.",
+          "basis": "global_adaptation",
+          "video_ids": [],
+          "article_ids": ["a1"]
+        }
+      ]
+    }
+  }
+}

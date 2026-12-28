@@ -1,0 +1,44 @@
+{
+  "regions": [
+    {
+      "code": "NL",
+      "country_name": "Netherlands",
+      "flag": "🇳🇱",
+      "language": "nl",
+      "queries": [
+        "ugc creator nederland -roblox",
+        "ugc video nederland -roblox"
+      ]
+    },
+    {
+      "code": "US",
+      "country_name": "United States",
+      "flag": "🇺🇸",
+      "language": "en",
+      "queries": [
+        "ugc ad -roblox",
+        "ugc creator -roblox"
+      ]
+    },
+    {
+      "code": "GB",
+      "country_name": "United Kingdom",
+      "flag": "🇬🇧",
+      "language": "en",
+      "queries": [
+        "ugc ad uk -roblox",
+        "ugc creator uk -roblox"
+      ]
+    },
+    {
+      "code": "UG",
+      "country_name": "Uganda",
+      "flag": "🇺🇬",
+      "language": "en",
+      "queries": [
+        "Uganda content creator",
+        "Uganda ugc creator"
+      ]
+    }
+  ]
+}
