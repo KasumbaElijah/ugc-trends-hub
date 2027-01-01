@@ -1,5 +1,18 @@
 [
   {
+    "date": "2027-01-01",
+    "date_label": "Friday, January 1, 2027",
+    "generated_at": "2027-01-01T15:18:17Z",
+    "summary": "As 2027 begins, short-form video strategy is shifting away from repetitive direct pitches and towards organic, visual-first storytelling. Analysis of the evolving video economy shows that viewer retention requires swift in-camera visual demonstrations rather than commercial sales scripts on TikTok, rigorous multi-format frame planning on Instagram Reels, and transparent data-driven engagement rather than vanity metrics on YouTube Shorts. Concurrently, top entertainment studios are adopting fast-paced creator editing grammars, proving that unpolished, high-momentum production beats traditional broadcast polish.",
+    "format_count": 3,
+    "platforms": [
+      "TikTok",
+      "Shorts",
+      "Reels"
+    ],
+    "file": "briefs/2027-01-01.json"
+  },
+  {
     "date": "2026-12-31",
     "date_label": "Thursday, December 31, 2026",
     "generated_at": "2026-12-31T14:51:11Z",
